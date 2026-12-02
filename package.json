@@ -41,11 +41,11 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.25.1",
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^24.22.3",
+      "version": "^24.23.0",
       "onFail": "download"
     }
   }

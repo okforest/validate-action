@@ -8,9 +8,9 @@ catalog:
   "@changesets/cli": ^3.1.0
   # Exact: D2 is not bundled but downloaded at run time; `pnpm build` pins
   # this version and its lockfile checksum into src/d2-pin.ts.
-  "@d2lang/d2": 0.2.0
-  "@okforest/okf": ^0.20.3
-  "@okforest/validate": ^0.20.3
+  "@d2lang/d2": 0.3.0
+  "@okforest/okf": ^0.20.4
+  "@okforest/validate": ^0.20.4
   "@types/node": ^26.6.11
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^12.4.0
@@ -34,3 +34,9 @@ minimumReleaseAgeExclude:
 # none are needed today. Add an entry, with a comment saying why, only when an
 # install requires it.
 allowBuilds: {}
+
+# What dependencies may do beyond their code (pnpm approve). tsdown offers
+# agent skills; none are installed into this repository.
+permissions:
+  tsdown:
+    skills: false
