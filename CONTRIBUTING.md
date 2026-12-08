@@ -49,9 +49,12 @@ commits that same build onto each release tag. The same goes for `src/d2-pin.ts`
 - **D2** is not bundled; the action downloads it at run time. `pnpm build`
   writes the `@d2lang/d2` version and its checksum from `pnpm-lock.yaml` into
   `src/d2-pin.ts`, so upgrading it is the same as any other dependency.
-- **Dependabot** opens one grouped PR a week for npm updates; it passes CI like
-  any other. Merging it releases nothing: add a changeset when the update
-  should reach users.
+- **Dependabot** checks npm daily. A new `@okforest/validate` (with
+  `@okforest/okf`) gets its own PR within a day of the cli release: add its
+  changeset (the rules that changed, linking the cli's release notes) and
+  merge it, then the Version Packages PR. Everything else is one grouped PR,
+  kept up to date; it passes CI like any other, and merging it releases
+  nothing: add a changeset when the update should reach users.
 
 ## Releasing
 
