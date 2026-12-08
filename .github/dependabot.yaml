@@ -18,6 +18,10 @@ updates:
     cooldown:
       default-days: 1
       exclude: ["@okforest/*"]
+    ignore:
+      # GitHub runs the action on node24 (action.yaml), so @types/node stays on 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       okforest:
         patterns: ["@okforest/*"]

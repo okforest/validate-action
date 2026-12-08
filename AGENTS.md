@@ -10,6 +10,11 @@ outputs, annotations, the job summary, and the D2 download.
   (gitignored). CI builds it, runs the action on it on every OS, and on
   `main` its release job commits that same build onto each release tag
   only. Never edit or commit `dist/` by hand.
+- GitHub runs the action on `node24` (`action.yaml`), the newest runtime
+  Actions offers, so development runs on Node 24 (`devEngines`) and
+  `@types/node` describes 24: typecheck then catches what wouldn't run there.
+  Keep both on 24 until Actions offers a newer runtime, whatever `pnpm
+  outdated` says is latest.
 - Mermaid is bundled. D2 is never bundled or imported from `node_modules` at
   run time: `src/d2.ts` downloads the version pinned in `src/d2-pin.ts` and
   verifies its checksum. `pnpm pin` (run first by build, test, and
