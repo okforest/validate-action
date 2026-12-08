@@ -11,7 +11,7 @@ catalog:
   "@d2lang/d2": 0.3.0
   "@okforest/okf": ^0.20.4
   "@okforest/validate": ^0.20.4
-  "@types/node": ^26.6.11
+  "@types/node": ^24.19.4
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^12.4.1
   tsdown: ^0.23.8
