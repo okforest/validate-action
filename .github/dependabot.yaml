@@ -7,13 +7,21 @@ updates:
     open-pull-requests-limit: 10
   - package-ecosystem: "npm"
     directory: "/"
+    # Daily, so a release of okforest/cli's rules (@okforest/validate and
+    # @okforest/okf, always released together) is a PR here within a day,
+    # with no cooldown: the Action should follow it (CONTRIBUTING.md). The
+    # rest still waits a day after each release, grouped into one PR that
+    # Dependabot keeps up to date. dist/ is built at release, so these pass
+    # CI; a changeset ships them.
     schedule:
-      interval: "weekly"
+      interval: "daily"
     cooldown:
       default-days: 1
-    # One PR a week. dist/ is built at release, so these pass CI; a changeset
-    # ships them.
+      exclude: ["@okforest/*"]
     groups:
+      okforest:
+        patterns: ["@okforest/*"]
       npm:
         patterns: ["*"]
+        exclude-patterns: ["@okforest/*"]
     open-pull-requests-limit: 10
