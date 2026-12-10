@@ -8,13 +8,13 @@ catalog:
   "@changesets/cli": ^3.1.0
   # Exact: D2 is not bundled but downloaded at run time; `pnpm build` pins
   # this version and its lockfile checksum into src/d2-pin.ts.
-  "@d2lang/d2": 0.3.0
+  "@d2lang/d2": 0.4.0
   "@okforest/okf": ^0.20.4
   "@okforest/validate": ^0.20.4
   "@types/node": ^24.19.4
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^12.4.1
-  tsdown: ^0.23.8
+  tsdown: ^0.23.9
   typescript: ^7.0.2
   vitest: ^5.1.2
 
