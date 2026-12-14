@@ -199,11 +199,11 @@ catalogs:
       specifier: 0.4.0
       version: 0.4.0
     '@okforest/okf':
-      specifier: ^0.20.4
-      version: 0.20.4
+      specifier: ^0.20.6
+      version: 0.20.6
     '@okforest/validate':
-      specifier: ^0.20.4
-      version: 0.20.4
+      specifier: ^0.20.6
+      version: 0.20.6
     '@types/node':
       specifier: ^24.19.5
       version: 24.19.5
@@ -235,10 +235,10 @@ importers:
         version: 4.0.0
       '@okforest/okf':
         specifier: 'catalog:'
-        version: 0.20.4
+        version: 0.20.6
       '@okforest/validate':
         specifier: 'catalog:'
-        version: 0.20.4(@d2lang/d2@0.4.0)(mermaid@12.4.1)
+        version: 0.20.6(@d2lang/d2@0.4.0)(mermaid@12.4.1)
       mermaid:
         specifier: 'catalog:'
         version: 12.4.1
@@ -384,8 +384,8 @@ packages:
   '@braintree/sanitize-url@7.1.2':
     resolution: {integrity: sha512-jigsZK+sMF/cuiB7sERuo9V7N9jx+dhmHHnQyDSVdpZwVutaBu7WvNYqMDLSgFgfB30n452TP3vjDAvFC973mA==}
 
-  '@cfworker/json-schema@4.1.7':
-    resolution: {integrity: sha512-X/SpuO5UlfOsqkKSBKSlBUjp7oO22MspkhhqeaoU8aKOF6m8SR5Lue0kX/jujURN4xEvHa0ntWA2V3/DmXqN6w==}
+  '@cfworker/json-schema@4.1.8':
+    resolution: {integrity: sha512-VwbbNDbsYFimYnp9xSdm37HwWj8EAomlWWdPB37wzxUF6CREMB5jXvJB2+/EwLiOVmbyotefzWekLWCwVhMM8Q==}
 
   '@changesets/apply-release-plan@8.2.0':
     resolution: {integrity: sha512-ZtItaDXkswepcTn4U8smOs66iRvsIzqhTLAe3YmMA7rgmqr2DYsIFk83PZP8mbjGRtDQS8FQLskYwle17VLA7A==}
@@ -523,16 +523,16 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@okforest/okf@0.20.4':
-    resolution: {integrity: sha512-/xrUY84jHZpX54yWg300SFWdi0kCy0slo4i0j+RrDywjCAkBjojZVJGQY+bTtjaVRRyG0dt8qU9Fh/jX7/QRJA==}
+  '@okforest/okf@0.20.6':
+    resolution: {integrity: sha512-RTiTITp+MtvvK9OrarQG0HvF0pnX65/7W5JxRnjPz4KSTYBQaYoLXVPnTSYIH4XY6nxvChFruQJ7odCaAjlwBg==}
     engines: {node: '>=22'}
 
-  '@okforest/validate@0.20.4':
-    resolution: {integrity: sha512-58wOF7IIkNHe29HudInwACNJtJ2P0p1O7stEVB1kpKNzZz4fJav/dUjqrzmacbW/D7KENyfJLLEM0c6ta1K0zQ==}
+  '@okforest/validate@0.20.6':
+    resolution: {integrity: sha512-JCwVqggzDjvlxW/mUim69sQRAxsw+O+IgqttIasVqhg1IJzZrIu1Opc7z+UaziVlbzqc1oM2X0MOSkoM38/+EA==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@d2lang/d2': ^0.3.0
-      mermaid: ^12.4.0
+      '@d2lang/d2': ^0.4.0
+      mermaid: ^12.4.1
     peerDependenciesMeta:
       '@d2lang/d2':
         optional: true
@@ -2102,7 +2102,7 @@ snapshots:
 
   '@braintree/sanitize-url@7.1.2': {}
 
-  '@cfworker/json-schema@4.1.7': {}
+  '@cfworker/json-schema@4.1.8': {}
 
   '@changesets/apply-release-plan@8.2.0':
     dependencies:
@@ -2298,7 +2298,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@okforest/okf@0.20.4':
+  '@okforest/okf@0.20.6':
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
@@ -2308,10 +2308,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@okforest/validate@0.20.4(@d2lang/d2@0.4.0)(mermaid@12.4.1)':
+  '@okforest/validate@0.20.6(@d2lang/d2@0.4.0)(mermaid@12.4.1)':
     dependencies:
-      '@cfworker/json-schema': 4.1.7
-      '@okforest/okf': 0.20.4
+      '@cfworker/json-schema': 4.1.8
+      '@okforest/okf': 0.20.6
     optionalDependencies:
       '@d2lang/d2': 0.4.0
       mermaid: 12.4.1
