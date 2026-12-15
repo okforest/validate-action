@@ -4,13 +4,13 @@ catalog:
   "@actions/core": ^3.0.1
   "@actions/tool-cache": ^4.0.0
   # Exact, not caret, per https://biomejs.dev/internals/versioning/.
-  "@biomejs/biome": 2.6.10
-  "@changesets/cli": ^3.1.0
+  "@biomejs/biome": 2.6.11
+  "@changesets/cli": ^3.2.0
   # Exact: D2 is not bundled but downloaded at run time; `pnpm build` pins
   # this version and its lockfile checksum into src/d2-pin.ts.
   "@d2lang/d2": 0.4.0
-  "@okforest/okf": ^0.20.4
-  "@okforest/validate": ^0.20.4
+  "@okforest/okf": ^0.20.6
+  "@okforest/validate": ^0.20.6
   "@types/node": ^24.19.5
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^12.4.1
