@@ -7,11 +7,7 @@
     "verbatimModuleSyntax": true,
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["vitest/globals", "node"],
-    // mermaid's published .d.ts files import `type-fest`, which mermaid does
-    // not declare as a dependency; skip checking third-party declarations.
-    // Remove once mermaid fixes it: okforest/cli#10.
-    "skipLibCheck": true
+    "types": ["vitest/globals", "node"]
   },
   "include": ["src", "test", "*.ts"]
 }

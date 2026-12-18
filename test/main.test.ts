@@ -78,7 +78,7 @@ describe("the action", () => {
       "::warning title=okf/description,file=fixtures/broken/diagrams.md,line=1,col=1::No `description`: index entries, search snippets, and previews use it.%0A%0ARule docs: https://www.okforest.ai/docs/rules/okf/description/",
       "::error title=okforest/d2-syntax,file=fixtures/broken/diagrams.md,line=10,col=1::D2 syntax error: connection missing destination%0A%0ARule docs: https://www.okforest.ai/docs/rules/okforest/d2-syntax/",
       "::error title=okforest/d2-syntax,file=fixtures/broken/diagrams.md,line=10,col=8::D2 syntax error: maps must be terminated with }%0A%0ARule docs: https://www.okforest.ai/docs/rules/okforest/d2-syntax/",
-      "::error title=okforest/mermaid-syntax,file=fixtures/broken/diagrams.md,line=15,col=1::Mermaid syntax error: Parse error on line 3: Expecting 'AMP', 'COLON', 'PIPE', 'TESTSTR', ..., got 'EOF'%0A%0ARule docs: https://www.okforest.ai/docs/rules/okforest/mermaid-syntax/",
+      "::error title=okforest/mermaid-syntax,file=fixtures/broken/diagrams.md,line=15,col=8::Mermaid syntax error: Expected a node id, got the end of the text.%0A%0ARule docs: https://www.okforest.ai/docs/rules/okforest/mermaid-syntax/",
       "::warning title=okf/broken-link,file=fixtures/broken/diagrams.md,line=18,col=10::`missing.md` does not exist in this tree.%0A%0ARule docs: https://www.okforest.ai/docs/rules/okf/broken-link/",
       "::warning title=okforest/okf-version-current,file=fixtures/broken/index.md,line=2,col=1::This tree declares OKF 0.2; 0.3 is current. Move when you're ready: declare `okf_version: \"0.3\"` and fix what's then reported (how: https://www.okforest.ai/docs/guides/upgrade-to-okf-0-3/).%0A%0ARule docs: https://www.okforest.ai/docs/rules/okforest/okf-version-current/",
       "::warning title=okf/description,file=fixtures/broken/no-type.md,line=1,col=1::No `description`: index entries, search snippets, and previews use it.%0A%0ARule docs: https://www.okforest.ai/docs/rules/okf/description/",
@@ -161,6 +161,24 @@ describe("the action", () => {
     await writeFile(join(tree, "a.md"), concept)
     const result = await act({ path: "." }, { tree, defaultDiagrams: true })
     expect(result.report.findings.map((f) => f.ruleId)).toContain("okforest/mermaid-syntax")
+  })
+
+  it("checks pie charts and git graphs with the bundled engine too", async () => {
+    const tree = await mkdtemp(join(tmpdir(), "tree-"))
+    const mermaid = (source: string) => `\`\`\`mermaid\n${source}\n\`\`\``
+    const body = [
+      mermaid('pie title Pets\n  "Dogs" : 3'),
+      mermaid("gitGraph\n  commit\n  branch dev\n  commit"),
+      mermaid('pie title Pets\n  "Cats" 2'),
+    ].join("\n\n")
+    await writeFile(join(tree, "a.md"), `---\ntype: note\ntitle: A\n---\n\n${body}\n`)
+    const result = await act({ path: "." }, { tree, defaultDiagrams: true })
+    const diagrams = result.report.findings.filter((f) =>
+      /^okforest\/(mermaid|diagram)/.test(f.ruleId),
+    )
+    expect(diagrams.map((f) => `${f.line}:${f.column} ${f.ruleId}`)).toEqual([
+      "20:10 okforest/mermaid-syntax",
+    ])
   })
 
   it("fails with a clear message when the path is not a directory", async () => {
