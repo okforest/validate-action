@@ -13,7 +13,7 @@ in [okforest/cli#9](https://github.com/okforest/cli/issues/9).
 
 ## Size
 
-- `dist/` is about 11 MB unminified, almost all Mermaid's diagram parsers
+- `dist/` is about 7.6 MB unminified, almost all Mermaid's diagram parsers
   (lazy-loaded chunks), and GitHub downloads it with each release tag a
   workflow uses. Minifying would roughly halve it but makes the release
   commit hard to read and stack traces harder to follow; revisit if download

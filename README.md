@@ -81,8 +81,9 @@ runners). If the download fails, for example on a runner without internet
 access, D2 diagrams are reported as not checked (`info`) and the rest of the
 validation runs as usual.
 
-Some Mermaid diagram types (pie, gitGraph, and others) need a browser to parse
-and are reported as not checked.
+Mermaid 13 checks every diagram type, pie charts and git graphs included. A
+diagram over one of Mermaid's limits (such as subgraphs nested over 100 deep)
+is reported as not checked.
 
 ## Annotations
 
