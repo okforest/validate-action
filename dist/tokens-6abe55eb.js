@@ -1,0 +1,74 @@
+// node_modules/.pnpm/@mermaid-js+core@13.0.0/node_modules/@mermaid-js/core/dist/parser-kit/tokens.js
+/**
+* Token kinds shared by every diagram lexer. Kinds are plain numbers; a diagram declares
+* its own kinds as an `as const` object starting at {@link FIRST_DIAGRAM_KIND}
+* (TS enums are banned by lint).
+*
+* ```ts
+* const T = { Id: FIRST_DIAGRAM_KIND, Arrow: FIRST_DIAGRAM_KIND + 1 } as const;
+* ```
+*/
+const Kind = {
+	/** End of input. Every stream ends with exactly one, zero-width at `source.length`. */
+	EOF: 0,
+	/** A line break: `\n`, `\r\n` or `\r` (one token, the source is never normalised). */
+	Newline: 1,
+	/** `%% …` comment. Trivia: lexers emit it, parsers skip it. */
+	Comment: 2,
+	/** `%%{ … }%%` directive, left in place and skipped as trivia. */
+	Directive: 3,
+	/** Blanks between tokens, when a lexer chooses to keep them. Trivia. */
+	Space: 4,
+	/** Input the lexer could not match. The parser reports it. */
+	Error: 5
+};
+/** A token's text: `source.slice(start, end)`. Computed on demand, so lexing slices nothing. */
+function tokenText(tokens, i) {
+	return tokens.source.slice(tokens.start[i] ?? 0, tokens.end[i] ?? 0);
+}
+/** Append-only builder for a {@link TokenStream}; create one per lex. */
+var TokenWriter = class {
+	kind;
+	start;
+	end;
+	n = 0;
+	/** `capacity` is a guess at the token count; the arrays grow past it. */
+	constructor(capacity = 16) {
+		const size = Math.max(4, capacity | 0);
+		this.kind = new Uint16Array(size);
+		this.start = new Uint32Array(size);
+		this.end = new Uint32Array(size);
+	}
+	push(kind, start, end) {
+		if (this.n === this.kind.length) this.grow();
+		this.kind[this.n] = kind;
+		this.start[this.n] = start;
+		this.end[this.n] = end;
+		this.n++;
+	}
+	/** Append the EOF token at `source.length` and return the finished stream. */
+	finish(source) {
+		this.push(Kind.EOF, source.length, source.length);
+		const n = this.n;
+		return {
+			kind: this.kind.slice(0, n),
+			start: this.start.slice(0, n),
+			end: this.end.slice(0, n),
+			source,
+			length: n
+		};
+	}
+	grow() {
+		const size = this.kind.length * 2;
+		const kind = new Uint16Array(size);
+		kind.set(this.kind);
+		this.kind = kind;
+		const start = new Uint32Array(size);
+		start.set(this.start);
+		this.start = start;
+		const end = new Uint32Array(size);
+		end.set(this.end);
+		this.end = end;
+	}
+};
+export { TokenWriter as n, tokenText as r, Kind as t };

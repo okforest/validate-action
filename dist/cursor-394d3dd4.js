@@ -1,0 +1,113 @@
+import { r as tokenText, t as Kind } from "./tokens-6abe55eb.js";
+// node_modules/.pnpm/@mermaid-js+core@13.0.0/node_modules/@mermaid-js/core/dist/parser-kit/cursor.js
+function kindSet(...kinds) {
+	const set = new Uint8Array(Math.max(0, ...kinds) + 1);
+	for (const k of kinds) set[k] = 1;
+	return set;
+}
+function inKindSet(set, kind) {
+	return set[kind] === 1;
+}
+/** Default trivia: comments, directives and kept spaces. Newlines are significant. */
+const TRIVIA = /* @__PURE__ */ kindSet(Kind.Comment, Kind.Directive, Kind.Space);
+var TokenCursor = class {
+	tokens;
+	trivia;
+	/** Index of the current token in {@link tokens}. */
+	pos;
+	constructor(tokens, trivia = TRIVIA) {
+		this.tokens = tokens;
+		this.trivia = trivia;
+		this.pos = this.skip(0);
+	}
+	skip(i) {
+		const last = this.tokens.length - 1;
+		while (i < last && this.trivia[this.tokens.kind[i] ?? 0] === 1) i++;
+		return Math.min(i, last);
+	}
+	get kind() {
+		return this.tokens.kind[this.pos] ?? Kind.EOF;
+	}
+	get text() {
+		return tokenText(this.tokens, this.pos);
+	}
+	get start() {
+		return this.tokens.start[this.pos] ?? 0;
+	}
+	get end() {
+		return this.tokens.end[this.pos] ?? 0;
+	}
+	get range() {
+		return {
+			start: this.start,
+			end: this.end
+		};
+	}
+	/** Kind of the significant token after the current one. */
+	peek() {
+		return this.tokens.kind[this.skip(this.pos + 1)] ?? Kind.EOF;
+	}
+	/** Move to the next significant token (stays on EOF). Returns the index moved from. */
+	next() {
+		const from = this.pos;
+		this.pos = this.skip(from + 1);
+		return from;
+	}
+	/** Whether the significant token after the current one has `kind`. */
+	peekAt(kind) {
+		return this.peek() === kind;
+	}
+	at(kind) {
+		return this.kind === kind;
+	}
+	/** Consume the current token if it has `kind`. */
+	eat(kind) {
+		if (this.kind !== kind) return false;
+		this.next();
+		return true;
+	}
+	/**
+	* Tell a probe what the parser would accept here without testing each kind, e.g. what may
+	* start a statement where a loop stops at the end of the text. Does nothing without one.
+	*/
+	tested(_kinds) {}
+	/** Recovery starts (called by `syncTo`). Does nothing without a probe. */
+	recovering() {}
+};
+/**
+* A {@link TokenCursor} for a probe parse: `at`, `eat`, `peekAt` and `tested` record the kinds
+* tested at the probed token. A plain parse uses `TokenCursor`, which records nothing.
+*/
+var ProbeCursor = class extends TokenCursor {
+	probe;
+	/** Index of the probed token in the stream; -1 when there is none. */
+	target;
+	constructor(tokens, probe, trivia = TRIVIA) {
+		super(tokens, trivia);
+		this.probe = probe;
+		probe.trivia(tokens);
+		this.target = probe.targetIn(tokens, 0, trivia);
+	}
+	record(at, kinds) {
+		if (at === this.target) this.probe.tested(kinds, this.tokens.start[at] ?? 0);
+	}
+	peekAt(kind) {
+		this.record(this.skip(this.pos + 1), kind);
+		return super.peekAt(kind);
+	}
+	at(kind) {
+		this.record(this.pos, kind);
+		return super.at(kind);
+	}
+	eat(kind) {
+		this.record(this.pos, kind);
+		return super.eat(kind);
+	}
+	tested(kinds) {
+		this.record(this.pos, kinds);
+	}
+	recovering() {
+		this.probe.freeze();
+	}
+};
+export { kindSet as a, inKindSet as i, TRIVIA as n, TokenCursor as r, ProbeCursor as t };

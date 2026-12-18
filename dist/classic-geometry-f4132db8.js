@@ -1,0 +1,39 @@
+// node_modules/.pnpm/@mermaid-js+core@13.0.0/node_modules/@mermaid-js/core/dist/theme/specs/classic-geometry.js
+/**
+* v12 classic. Point: viewBox 10 into 8×8, refX 5, so the tip lands on the outline after the
+* line's 4px shortening. Circle: viewBox 10 into 11, refX 11, gap 1×1.1. Cross: viewBox 11
+* into 11, arms from 1 to 10 so 9 drawn, refX 12 past the arm end at 10, gap 2.
+*/
+const CLASSIC_ARROWHEADS = {
+	arrowheadGap: 0,
+	arrowheadLength: 8,
+	arrowheadWidth: 8,
+	circleArrowheadSize: 11,
+	circleArrowheadGap: 1.1,
+	crossArrowheadSize: 9,
+	crossArrowheadGap: 2,
+	crossArrowheadStrokeWidth: 2
+};
+const CLASSIC_PADDING = {
+	nodePaddingX: "2 * padding",
+	nodePaddingY: "padding",
+	stadiumPaddingX: "padding",
+	stadiumPaddingY: "padding",
+	hexagonPaddingX: "padding",
+	hexagonPaddingY: "padding",
+	hexagonSlant: 4,
+	doubleCircleGap: 5,
+	doubleCirclePadding: "padding",
+	circlePadding: "padding",
+	circleMinDiameter: 0,
+	subroutinePaddingX: "padding",
+	subroutinePaddingY: "padding",
+	cylinderPaddingX: "padding",
+	cylinderPaddingY: "padding",
+	leanPaddingX: "padding",
+	leanPaddingY: "padding",
+	oddPaddingX: "padding",
+	oddPaddingY: "padding",
+	diamondRadius: 0
+};
+export { CLASSIC_PADDING as n, CLASSIC_ARROWHEADS as t };
