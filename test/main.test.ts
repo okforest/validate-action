@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -179,6 +179,38 @@ describe("the action", () => {
     expect(diagrams.map((f) => `${f.line}:${f.column} ${f.ruleId}`)).toEqual([
       "20:10 okforest/mermaid-syntax",
     ])
+  })
+
+  it("checks D2 as D2 v0.12 reads it", async () => {
+    const tree = await mkdtemp(join(tmpdir(), "tree-"))
+    const d2 = (source: string) => `\`\`\`d2\n${source}\n\`\`\``
+    const body = [
+      d2("Orders.place.shape: port\nStore -> Orders.place"),
+      d2("a -> b\n(a -> b)[0] -> c"),
+      d2("layout -> b"),
+    ].join("\n\n")
+    await writeFile(join(tree, "a.md"), `---\ntype: note\ntitle: A\n---\n\n${body}\n`)
+    const result = await act({ path: "." }, { tree })
+    const d2Findings = result.report.findings.filter((f) => f.ruleId === "okforest/d2-syntax")
+    expect(d2Findings.map((f) => `${f.line} ${f.message}`)).toEqual([
+      expect.stringMatching(/^17 D2 syntax error: reserved keywords are prohibited in edges/),
+    ])
+  })
+
+  it("warns about the diagrams setting OKForest no longer reads", async () => {
+    const tree = await mkdtemp(join(tmpdir(), "tree-"))
+    await mkdir(join(tree, ".okforest"))
+    await writeFile(
+      join(tree, ".okforest/settings.yaml"),
+      "name: Acme\ndiagrams:\n  mermaid:\n    renderer: pele\n",
+    )
+    await writeFile(join(tree, "a.md"), "---\ntype: note\ntitle: A\n---\n\nA note.\n")
+    const result = await act({ path: "." }, { tree })
+    const settings = result.report.findings.filter((f) => f.ruleId.startsWith("okforest/settings"))
+    expect(settings.map((f) => `${f.ruleId} ${f.severity} ${f.message}`)).toEqual([
+      expect.stringMatching(/^okforest\/settings-keys warning Unknown setting `diagrams`/),
+    ])
+    expect(result.stdout.some((l) => /^::warning .*Unknown setting `diagrams`/.test(l))).toBe(true)
   })
 
   it("fails with a clear message when the path is not a directory", async () => {
