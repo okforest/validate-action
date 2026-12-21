@@ -1,0 +1,111 @@
+// node_modules/.pnpm/@mermaid-js+shared@13.0.0_@mermaid-js+core@13.0.0/node_modules/@mermaid-js/shared/dist/svg/arrowheads.js
+/** Reads the arrowhead variables as numbers (they never become CSS variables). */
+function arrowheads(theme) {
+	return {
+		gap: theme.number("arrowheadGap"),
+		length: theme.number("arrowheadLength"),
+		width: theme.number("arrowheadWidth"),
+		circleSize: theme.number("circleArrowheadSize"),
+		circleGap: theme.number("circleArrowheadGap"),
+		crossSize: theme.number("crossArrowheadSize"),
+		crossGap: theme.number("crossArrowheadGap"),
+		crossStrokeWidth: theme.number("crossArrowheadStrokeWidth")
+	};
+}
+/**
+* How far an end marker of this v12 type (`arrow_point`, `arrow_circle`, `arrow_cross`; any
+* other has no head) shortens the line from the node outline: past the gap and under the
+* arrowhead, so the line never shows between the tip and the node.
+*/
+function markerTrim(type, g) {
+	if (type === "arrow_point") return pointTrim(g.gap, g.length);
+	if (type === "arrow_circle") return g.circleGap + g.circleSize / 2;
+	if (type === "arrow_cross") return g.crossGap + g.crossSize / 2;
+	return 0;
+}
+/**
+* The box an end marker of this v12 type is drawn in (as `marker` draws it): from the node
+* outline `back` along the line and `side` to each side of it. Empty for a type with no head.
+*/
+function markerReach(type, g) {
+	if (type === "arrow_point") return {
+		back: g.gap + g.length,
+		side: g.width / 2
+	};
+	if (type === "arrow_circle") return {
+		back: g.circleGap + g.circleSize,
+		side: g.circleSize / 2
+	};
+	if (type === "arrow_cross") {
+		const half = g.crossSize / 2 + g.crossStrokeWidth / 2;
+		return {
+			back: g.crossGap + g.crossSize / 2 + half,
+			side: half
+		};
+	}
+	return {
+		back: 0,
+		side: 0
+	};
+}
+/** `markerTrim` of a point head, from its gap and length alone. */
+const pointTrim = (gap, length) => gap + Math.max(0, length - 1);
+/**
+* Draws a v12 end marker for a line that meets the node outline at `end` (x, y), pointing
+* along (dx, dy). The marker sits its gap before the outline; `paint` gives its colour as
+* `fill`. With `fade`, the stroked cross head also takes the paint's `opacity`, and its
+* `fill-opacity` as `stroke-opacity`.
+*/
+function marker(w, type, { x, y, dx, dy }, paint, g, fade = false) {
+	if (type === "arrow_point") {
+		const tipX = x - dx * g.gap;
+		const tipY = y - dy * g.gap;
+		const baseX = tipX - dx * g.length;
+		const baseY = tipY - dy * g.length;
+		const acrossX = -dy * (g.width / 2);
+		const acrossY = dx * (g.width / 2);
+		const d = w.path().moveTo(tipX, tipY).lineTo(baseX + acrossX, baseY + acrossY).lineTo(baseX - acrossX, baseY - acrossY).close().done();
+		w.leaf("path", {
+			class: "marker",
+			d,
+			fill: paint.fill,
+			opacity: paint.opacity,
+			"fill-opacity": paint["fill-opacity"],
+			stroke: "none"
+		});
+	} else if (type === "arrow_circle") {
+		const r = g.circleSize / 2;
+		const back = g.circleGap + r;
+		w.leaf("circle", {
+			class: "marker",
+			cx: x - dx * back,
+			cy: y - dy * back,
+			r,
+			...paint,
+			stroke: "none"
+		});
+	} else if (type === "arrow_cross") {
+		const half = g.crossSize / 2;
+		const cx = x - dx * (g.crossGap + half);
+		const cy = y - dy * (g.crossGap + half);
+		const ux = (dx - dy) * half;
+		const uy = (dy + dx) * half;
+		const vx = (dx + dy) * half;
+		const vy = (dy - dx) * half;
+		const d = w.path().moveTo(cx - ux, cy - uy).lineTo(cx + ux, cy + uy).moveTo(cx - vx, cy - vy).lineTo(cx + vx, cy + vy).done();
+		w.leaf("path", fade ? {
+			class: "marker",
+			d,
+			stroke: paint.fill,
+			"stroke-width": g.crossStrokeWidth,
+			opacity: paint.opacity,
+			"stroke-opacity": paint["fill-opacity"]
+		} : {
+			class: "marker",
+			d,
+			stroke: paint.fill,
+			"stroke-width": g.crossStrokeWidth
+		});
+	}
+}
+export { arrowheads, marker, markerReach, markerTrim, pointTrim };

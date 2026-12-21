@@ -1,0 +1,121 @@
+import { isBlank, isSpace } from "./word-space-9a1d88ed.js";
+import { isLineEnd } from "./chars-7c544850.js";
+// node_modules/.pnpm/@mermaid-js+shared@13.0.0_@mermaid-js+core@13.0.0/node_modules/@mermaid-js/shared/dist/parser/common-values.js
+/**
+* Value conversion of `common.langium`'s terminals as v12 ran it (parser-method §3): Langium's
+* default string converter, and `common/valueConverter.ts` for `title`, `accTitle` and
+* `accDescr`, then commonDb's setters. Every input is a token's text as v12's lexer read it
+* (`cook()`ed).
+*
+* The scans are linear (R-PARSE-7, pitfall 5): v12's `/\s+$/gm` backtracks over a long blank
+* run inside a line, so it is written out by hand here.
+*/
+/** Langium's `convertEscapeCharacter`: the control escapes, and any other `\x` as `x`. */
+const ESCAPES = {
+	b: "\b",
+	f: "\f",
+	n: "\n",
+	r: "\r",
+	t: "	",
+	v: "\v",
+	0: "\0"
+};
+/**
+* The text between the quotes of `image`, with each `\x` read through `escapes` (as `x` when
+* `escapes` has no entry). A `\` that is the last character inside the quotes is dropped, or
+* kept when `keepLastBackslash` is set (v12's railroad `decodeEscapedString`).
+*/
+function unquote(image, escapes = ESCAPES, keepLastBackslash = false) {
+	const body = image.slice(1, -1);
+	if (!body.includes("\\")) return body;
+	let out = "";
+	for (let i = 0; i < body.length; i++) {
+		const c = body[i] ?? "";
+		if (c.charCodeAt(0) !== 92 || keepLastBackslash && i + 1 >= body.length) {
+			out += c;
+			continue;
+		}
+		const e = body[++i] ?? "";
+		out += escapes[e] ?? e;
+	}
+	return out;
+}
+/** A `"…"` or `'…'` string without its quotes, with `\x` unescaped. Not trimmed. */
+function stringValue(image) {
+	return unquote(image);
+}
+/**
+* Whether a string as written, quotes included, is a markdown string (#1368): a backtick right
+* inside each quote (`"`…`"` or `'`…`'`) and none between them. A parser that removes the
+* quotes marks such a label in its model, since without them a label in backticks is plain
+* text; its value keeps the backticks, as v12's did.
+*/
+const isMarkdownString = (image) => RE_MARKDOWN_STRING.test(image);
+const RE_MARKDOWN_STRING = /^(["'])`[^`]*`\1$/;
+/** `match[1].trim().replace(/[\t ]{2,}/gm, ' ')`: the one-line value. */
+function oneLine(text) {
+	const t = text.trim();
+	return /[\t ]{2}/.test(t) ? t.replace(/[\t ]{2,}/g, " ") : t;
+}
+/** `title …`: the text after the keyword, trimmed, blank runs as one space. */
+function titleValue(image) {
+	return oneLine(image.slice(image.indexOf("title") + 5));
+}
+/** `accTitle: …`: the text after the colon, as {@link titleValue}. */
+function accTitleValue(image) {
+	return oneLine(image.slice(image.indexOf(":", image.indexOf("accTitle")) + 1));
+}
+/**
+* `accDescr: …` as {@link titleValue}, or `accDescr { … }`: each line trimmed, blank lines
+* dropped, blank runs as one space. commonDb's `.replace(/\n\s+/g, '\n')` then changes nothing.
+*/
+function accDescrValue(image) {
+	let j = image.indexOf("accDescr") + 8;
+	while (isBlank(image.charCodeAt(j))) j++;
+	if (image[j] === ":") return oneLine(image.slice(j + 1));
+	return dropLineEnds(dropLineStarts(image.slice(image.indexOf("{", j) + 1, image.lastIndexOf("}")))).replace(/[\t ]{2,}/g, " ").replace(/[\n\r]{2,}/g, "\n");
+}
+/**
+* `.replace(/^\s*\/gm, '')`: the whitespace at each line start goes, and a run of it takes the
+* empty lines after it along.
+*/
+function dropLineStarts(text) {
+	let out = "";
+	let i = 0;
+	const n = text.length;
+	for (;;) {
+		while (i < n && isSpace(text.charCodeAt(i))) i++;
+		const from = i;
+		while (i < n && !isLineEnd(text.charCodeAt(i))) i++;
+		if (i >= n) return out + text.slice(from);
+		out += text.slice(from, ++i);
+	}
+}
+/**
+* `.replace(/\s+$/gm, '')`: in each whitespace run, the part before its last line end goes (all
+* of it at the end of the text). A run with no line end after its first character stays.
+*/
+function dropLineEnds(text) {
+	let out = "";
+	let i = 0;
+	const n = text.length;
+	while (i < n) {
+		const from = i;
+		while (i < n && !isSpace(text.charCodeAt(i))) i++;
+		out += text.slice(from, i);
+		const a = i;
+		while (i < n && isSpace(text.charCodeAt(i))) i++;
+		if (i === n) break;
+		out += text.slice(lastLineEnd(text, a, i), i);
+	}
+	return out;
+}
+/**
+* The last line end of the whitespace run `text[a, end)` after its first character, or `a` when
+* it has none. One pass back over the run, so {@link dropLineEnds} stays linear.
+*/
+function lastLineEnd(text, a, end) {
+	for (let i = end - 1; i > a; i--) if (isLineEnd(text.charCodeAt(i))) return i;
+	return a;
+}
+export { accDescrValue, accTitleValue, isMarkdownString, oneLine, stringValue, titleValue, unquote };

@@ -1,0 +1,55 @@
+import { armOf, drawBox, drawText, glyphFor } from "./draw-8016fe06.js";
+import { cellWidth } from "./measurer-004ea04d.js";
+// node_modules/.pnpm/@mermaid-js+shared@13.0.0_@mermaid-js+core@13.0.0/node_modules/@mermaid-js/shared/dist/ascii/embed.js
+function writeEmbedded(canvas, inner, x, y) {
+	inner.styledRows?.forEach((row, i) => {
+		let col = x;
+		for (const { text, ...metadata } of row) {
+			const width = cellWidth(text);
+			canvas.ownership?.mark(col, y + i, width, metadata);
+			col += width;
+		}
+	});
+}
+/**
+* An embedded diagram block (ADR-15) drawn as text: its frame, the title rows and a divider
+* under them when it has a title, and the inner diagram's text centred in the rest (a grown
+* box keeps it centred, D140). The inner text is copied as it is, not merged with the frame.
+*/
+function drawBlock(canvas, glyphs, n, r, write) {
+	const inner = n.embedText;
+	drawBox(canvas, glyphs, r);
+	let top = r.y + 1;
+	if (n.label.width > 0) {
+		write(canvas, n.label, r.x + 1, top, r.width - 2, n.style);
+		top += n.label.lines.length;
+		const right = r.x + r.width - 1;
+		for (let x = r.x + 1; x < right; x++) canvas.set(x, top, glyphs.solid.h);
+		canvas.set(r.x, top, glyphFor(armOf(0, 1) | armOf(2, 1) | armOf(1, 1), glyphs));
+		canvas.set(right, top, glyphFor(armOf(0, 1) | armOf(2, 1) | armOf(3, 1), glyphs));
+		top += 1;
+	}
+	const rows = r.y + r.height - 1 - top;
+	const x = r.x + Math.floor((r.width - inner.columns) / 2);
+	const y = top + Math.floor((rows - inner.rows) / 2);
+	drawText(canvas, x, y, inner.text);
+	writeEmbedded(canvas, inner, x, y);
+}
+/**
+* A folded block (#670) drawn as text: a box like a folded subgraph's (`+` in its top-left
+* corner) with the title, a dotted divider, and the inner type centred under it.
+*/
+function drawFolded(canvas, glyphs, n, r, write) {
+	const type = n.fold.label;
+	drawBox(canvas, glyphs, r, { marker: "+" });
+	const right = r.x + r.width - 1;
+	const rows = n.label.lines.length;
+	const top = r.y + Math.floor((r.height - rows - 2) / 2);
+	write(canvas, n.label, r.x + 1, top, r.width - 2, n.style);
+	const divider = top + rows;
+	for (let x = r.x + 1; x < right; x++) canvas.set(x, divider, glyphs.dotted.h);
+	canvas.set(r.x, divider, glyphFor(armOf(0, 1) | armOf(2, 1) | armOf(1, 1), glyphs));
+	canvas.set(right, divider, glyphFor(armOf(0, 1) | armOf(2, 1) | armOf(3, 1), glyphs));
+	write(canvas, type, r.x + 1, divider + 1, r.width - 2, n.style);
+}
+export { drawBlock, drawFolded };

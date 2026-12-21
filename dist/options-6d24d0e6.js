@@ -1,0 +1,26 @@
+// node_modules/.pnpm/@mermaid-js+core@13.0.0/node_modules/@mermaid-js/core/dist/ascii/options.js
+/**
+* The resolved `ascii` options of `config`. Keys set in `explicit` (the API's per-call text
+* options, the CLI's flags) win over the config's, key by key, whatever set those: site
+* config, front matter or directives.
+*/
+function asciiOptions(config, explicit = {}) {
+	const own = typeof config.ascii === "object" && config.ascii !== null ? config.ascii : {};
+	const pick = (key) => explicit[key] ?? own[key];
+	const width = pick("maxWidth");
+	return {
+		charset: pick("charset") === "ascii" ? "ascii" : "unicode",
+		padding: pick("padding") === "roomy" ? "roomy" : "compact",
+		maxWidth: typeof width === "number" && width >= 1 ? Math.floor(width) : void 0
+	};
+}
+/** Non-enumerable provenance on a text render's config copy, scoped to the diagram section. */
+const authoredOption = Symbol("authored diagram option");
+function withAuthoredDiagramOptions(config, wasSet) {
+	return Object.freeze(Object.defineProperty(config, authoredOption, { value: wasSet }));
+}
+/** Whether an author supplied this resolved scalar diagram option, even when it equals the default. */
+function hasAuthoredDiagramOption(config, key) {
+	return config[authoredOption]?.(key) ?? false;
+}
+export { asciiOptions, hasAuthoredDiagramOption, withAuthoredDiagramOptions };
