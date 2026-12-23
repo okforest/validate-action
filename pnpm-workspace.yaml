@@ -9,8 +9,8 @@ catalog:
   # Exact: D2 is not bundled but downloaded at run time; `pnpm build` pins
   # this version and its lockfile checksum into src/d2-pin.ts.
   "@d2lang/d2": 0.5.0
-  "@okforest/okf": ^0.22.1
-  "@okforest/validate": ^0.22.1
+  "@okforest/okf": ^0.22.2
+  "@okforest/validate": ^0.22.2
   "@types/node": ^24.19.5
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^13.0.0

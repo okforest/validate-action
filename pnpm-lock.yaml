@@ -199,11 +199,11 @@ catalogs:
       specifier: 0.5.0
       version: 0.5.0
     '@okforest/okf':
-      specifier: ^0.22.1
-      version: 0.22.1
+      specifier: ^0.22.2
+      version: 0.22.2
     '@okforest/validate':
-      specifier: ^0.22.1
-      version: 0.22.1
+      specifier: ^0.22.2
+      version: 0.22.2
     '@types/node':
       specifier: ^24.19.5
       version: 24.19.5
@@ -235,10 +235,10 @@ importers:
         version: 4.0.0
       '@okforest/okf':
         specifier: 'catalog:'
-        version: 0.22.1
+        version: 0.22.2
       '@okforest/validate':
         specifier: 'catalog:'
-        version: 0.22.1(@d2lang/d2@0.5.0)(mermaid@13.0.0)
+        version: 0.22.2(@d2lang/d2@0.5.0)(mermaid@13.0.0)
       mermaid:
         specifier: 'catalog:'
         version: 13.0.0
@@ -744,12 +744,12 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@okforest/okf@0.22.1':
-    resolution: {integrity: sha512-6M00h9P91bFtevw02pzy94dxVry4UNMba8z2fm6gB8weBDzmAuLItWiHvFE4wc612s+2Z2vzFXReMc4V77gQqQ==}
+  '@okforest/okf@0.22.2':
+    resolution: {integrity: sha512-T6ssGuSZvy1MQ3+vjm0r5qK6ouSTW3f/AlD2fP+Igf4xSLmh8iRcDF+NuHGVtcyzg5ShjQBLzjxugUCbP1b+Jw==}
     engines: {node: '>=22'}
 
-  '@okforest/validate@0.22.1':
-    resolution: {integrity: sha512-pb7oNAoNTEcN5hJRso/IRmo5eo0zfpDv8PnfZ/Q3UJEC459L72OAw/B05gWUL0WtbGBvPSyx99CzRk9kAkG62Q==}
+  '@okforest/validate@0.22.2':
+    resolution: {integrity: sha512-ha3EUPo8zAupW3GN4TiN93Hr7cL7F/yTqn2XO7cQp9q/Ksm0OoLvPM7byVVyN6g7BudQcOFOYQ5ymqMvzZjgbQ==}
     engines: {node: '>=22'}
     peerDependencies:
       '@d2lang/d2': ^0.5.0
@@ -2310,7 +2310,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@okforest/okf@0.22.1':
+  '@okforest/okf@0.22.2':
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
@@ -2320,10 +2320,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@okforest/validate@0.22.1(@d2lang/d2@0.5.0)(mermaid@13.0.0)':
+  '@okforest/validate@0.22.2(@d2lang/d2@0.5.0)(mermaid@13.0.0)':
     dependencies:
       '@cfworker/json-schema': 4.1.9
-      '@okforest/okf': 0.22.1
+      '@okforest/okf': 0.22.2
     optionalDependencies:
       '@d2lang/d2': 0.5.0
       mermaid: 13.0.0
