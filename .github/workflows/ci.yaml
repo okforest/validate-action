@@ -1,8 +1,9 @@
 name: CI
 
 # Every PR and every push to main: build, test, and run the action from that
-# build on Linux, macOS, and Windows. On main, once all of that passes, the
-# release job ships the exact build the self-test ran (see the job).
+# build on Linux and Windows (macOS weekly: see macos.yaml). On main, once all
+# of that passes, the release job ships the exact build the self-test ran (see
+# the job).
 on:
   push:
     branches: [main]
@@ -54,14 +55,13 @@ jobs:
           disable_search: true
 
   # Run the action itself, from this commit and the check job's build of
-  # dist/, the way users run a release. The clean tree has a D2 block, so
-  # every OS downloads, verifies, and extracts D2.
+  # dist/, the way users run a release.
   self-test:
     needs: check
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -71,45 +71,13 @@ jobs:
           name: dist
           path: dist/
 
-      - name: Validate a clean tree
-        id: clean
-        uses: ./
-        with:
-          path: fixtures/clean
-
-      - name: Validate a broken tree (report only)
-        id: broken
-        uses: ./
-        with:
-          path: fixtures/broken
-          fail-on: never
-          annotations: false
-
-      - name: Check the outputs and the report
-        shell: bash
-        env:
-          CLEAN_OK: ${{ steps.clean.outputs.ok }}
-          BROKEN_OK: ${{ steps.broken.outputs.ok }}
-          BROKEN_ERRORS: ${{ steps.broken.outputs.errors }}
-          REPORT: ${{ steps.broken.outputs.report }}
-        run: |
-          test "$CLEAN_OK" = true
-          test "$BROKEN_OK" = false
-          test "$BROKEN_ERRORS" = 4
-          node -e '
-            const report = JSON.parse(require("fs").readFileSync(process.env.REPORT, "utf8"))
-            const rules = report.findings.map((f) => f.ruleId)
-            for (const rule of ["okforest/d2-syntax", "okforest/mermaid-syntax", "okf/type"]) {
-              if (!rules.includes(rule)) throw new Error(`no ${rule} finding in ${process.env.REPORT}`)
-            }
-            console.log(`report ok: ${report.findings.length} findings`)
-          '
+      - uses: ./.github/actions/self-test
 
   # Changesets flow: merging changeset files into main opens/updates a
   # "Version Packages" PR; merging THAT PR releases the version. main never
   # holds dist/ (it is gitignored). The release commits the dist/ artifact
-  # that the check job built and the self-test ran on every OS (not a new
-  # build) on top of main's commit, on no branch; tags it v1.2.3; moves the
+  # that the check job built and the self-test ran (not a new build)
+  # on top of main's commit, on no branch; tags it v1.2.3; moves the
   # major tag (v1) users pin to; and creates the GitHub Release from the
   # version's CHANGELOG.md section. Nothing is published to npm: an action
   # runs from this repository at a tag. The Action is listed on the GitHub

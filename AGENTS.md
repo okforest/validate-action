@@ -7,9 +7,9 @@ outputs, annotations, the job summary, and the D2 download.
 
 - Gates before any push: `pnpm build && pnpm test && pnpm typecheck && pnpm check`.
 - `dist/` is what GitHub runs, but it is never committed to `main`
-  (gitignored). CI builds it, runs the action on it on every OS, and on
-  `main` its release job commits that same build onto each release tag
-  only. Never edit or commit `dist/` by hand.
+  (gitignored). CI builds it, runs the action on it on Linux and Windows
+  (macOS weekly, `macos.yaml`), and on `main` its release job commits that
+  same build onto each release tag only. Never edit or commit `dist/` by hand.
 - GitHub runs the action on `node24` (`action.yaml`), the newest runtime
   Actions offers, so development runs on Node 24 (`devEngines`) and
   `@types/node` describes 24: typecheck then catches what wouldn't run there.
