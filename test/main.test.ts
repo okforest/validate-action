@@ -213,6 +213,26 @@ describe("the action", () => {
     expect(result.stdout.some((l) => /^::warning .*Unknown setting `diagrams`/.test(l))).toBe(true)
   })
 
+  it("warns about a source's path written from the tree's root under OKF 0.3", async () => {
+    const tree = await mkdtemp(join(tmpdir(), "tree-"))
+    await writeFile(join(tree, "index.md"), '---\nokf_version: "0.3"\n---\n')
+    await mkdir(join(tree, "metrics"))
+    await mkdir(join(tree, "policies"))
+    await writeFile(join(tree, "policies/refunds.md"), "---\ntype: Policy\ntitle: Refunds\n---\n")
+    await writeFile(
+      join(tree, "metrics/refund-rate.md"),
+      "---\ntype: Metric\ntitle: Refund rate\nsources:\n  - resource: policies/refunds.md\n  - resource: all queries in project acme\n---\n",
+    )
+    const result = await act({ path: "." }, { tree })
+    const broken = result.report.findings.filter((f) => f.ruleId === "okf/broken-link")
+    expect(broken.map((f) => `${f.file}:${f.line} ${f.severity} ${f.message}`)).toEqual([
+      expect.stringMatching(
+        /^metrics\/refund-rate\.md:5 warning `policies\/refunds\.md` .* write `\/policies\/refunds\.md`\.$/,
+      ),
+    ])
+    expect(result.exitCode).toBeUndefined()
+  })
+
   it("fails with a clear message when the path is not a directory", async () => {
     const result = await act({ path: "fixtures/nowhere" })
     expect(result.stdout).toContain(
