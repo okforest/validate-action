@@ -12,11 +12,13 @@ example-data rules. This file covers this repository.
 
 All four gates must pass before a PR; CI runs the same commands. `main` is
 protected (the "Protect main" ruleset): changes land through pull requests
-once `check` and the three `self-test` jobs pass. Repository admins can
-bypass it, for small direct commits and for merging "Version Packages" PRs,
-whose checks never run (GitHub runs no workflows for PRs that a workflow
-opens). `pnpm
-install` fetches the pinned pnpm and Node versions automatically
+once `check` and both `self-test` jobs (Linux and Windows) pass. macOS is
+tested weekly instead, since GitHub is short of macOS runners: run the
+[macOS workflow](https://github.com/okforest/validate-action/actions/workflows/macos.yaml)
+by hand before a release that changes how the action reads files or downloads
+D2. Repository admins can bypass the ruleset, for small direct commits and for
+merging "Version Packages" PRs, whose checks never run (GitHub runs no
+workflows for PRs that a workflow opens). `pnpm install` fetches the pinned pnpm and Node versions automatically
 (`packageManager` and `devEngines` in `package.json`).
 
 **Never commit `dist/`.** GitHub runs an action straight from the repository
@@ -36,7 +38,7 @@ commits that same build onto each release tag. The same goes for `src/d2-pin.ts`
 | `src/d2.ts`, `src/d2-pin.ts`         | D2 downloaded on demand and checked against the checksum `pnpm pin` writes from the lockfile (gitignored). |
 | `src/summary.ts`, `src/locations.ts` | The job summary, and workspace paths and links for findings.                                               |
 | `dist/`                              | The generated bundle GitHub runs: gitignored, built by `pnpm build`, committed only onto release tags.     |
-| `fixtures/clean`, `fixtures/broken`  | Trees the CI self-test runs the action on, on Linux, macOS, and Windows.                                   |
+| `fixtures/clean`, `fixtures/broken`  | Trees the self-test runs the action on: Linux and Windows in CI, macOS weekly.                             |
 
 ## Updating dependencies
 
@@ -62,8 +64,8 @@ Releases go through Changesets: add a changeset (`pnpm changeset`) with your
 change, and merging it to `main` opens a "Version Packages" PR. Merging that
 PR (an admin bypass, as above) releases the version. CI runs on the merged
 commit, and only when `check` and every `self-test` pass does its release job
-run: it commits the `dist/` artifact that the self-test just ran on Linux,
-macOS, and Windows (not a new build) on top of the merged commit (on no
+run: it commits the `dist/` artifact that the self-test just ran on Linux
+and Windows (not a new build) on top of the merged commit (on no
 branch), tags that commit `v1.2.3`, moves the major tag (`v1`) to it, and
 creates the GitHub Release from the version's `CHANGELOG.md` section. Nothing
 is published to npm.

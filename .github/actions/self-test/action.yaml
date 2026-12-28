@@ -1,0 +1,43 @@
+name: Self-test
+description: >
+  Run the action from this checkout, with dist/ already built, on the
+  fixtures, and check its outputs and report. Used by ci.yaml and macos.yaml.
+
+# The clean tree has a D2 block, so every OS downloads, verifies, and extracts
+# D2.
+runs:
+  using: composite
+  steps:
+    - name: Validate a clean tree
+      id: clean
+      uses: ./
+      with:
+        path: fixtures/clean
+
+    - name: Validate a broken tree (report only)
+      id: broken
+      uses: ./
+      with:
+        path: fixtures/broken
+        fail-on: never
+        annotations: false
+
+    - name: Check the outputs and the report
+      shell: bash
+      env:
+        CLEAN_OK: ${{ steps.clean.outputs.ok }}
+        BROKEN_OK: ${{ steps.broken.outputs.ok }}
+        BROKEN_ERRORS: ${{ steps.broken.outputs.errors }}
+        REPORT: ${{ steps.broken.outputs.report }}
+      run: |
+        test "$CLEAN_OK" = true
+        test "$BROKEN_OK" = false
+        test "$BROKEN_ERRORS" = 4
+        node -e '
+          const report = JSON.parse(require("fs").readFileSync(process.env.REPORT, "utf8"))
+          const rules = report.findings.map((f) => f.ruleId)
+          for (const rule of ["okforest/d2-syntax", "okforest/mermaid-syntax", "okf/type"]) {
+            if (!rules.includes(rule)) throw new Error(`no ${rule} finding in ${process.env.REPORT}`)
+          }
+          console.log(`report ok: ${report.findings.length} findings`)
+        '
