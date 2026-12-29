@@ -22,6 +22,28 @@ runs:
         fail-on: never
         annotations: false
 
+    # Before the runs below: steps in a composite action share GITHUB_ACTION,
+    # so each run here writes its report over the last one's.
+    - name: Check the outputs and the report
+      shell: bash
+      env:
+        CLEAN_OK: ${{ steps.clean.outputs.ok }}
+        BROKEN_OK: ${{ steps.broken.outputs.ok }}
+        BROKEN_ERRORS: ${{ steps.broken.outputs.errors }}
+        REPORT: ${{ steps.broken.outputs.report }}
+      run: |
+        test "$CLEAN_OK" = true
+        test "$BROKEN_OK" = false
+        test "$BROKEN_ERRORS" = 4
+        node -e '
+          const report = JSON.parse(require("fs").readFileSync(process.env.REPORT, "utf8"))
+          const rules = report.findings.map((f) => f.ruleId)
+          for (const rule of ["okforest/d2-syntax", "okforest/mermaid-syntax", "okf/type"]) {
+            if (!rules.includes(rule)) throw new Error(`no ${rule} finding in ${process.env.REPORT}`)
+          }
+          console.log(`report ok: ${report.findings.length} findings`)
+        '
+
     # A made-up password, in pieces so that scanning this repository doesn't
     # find it, and deleted again: only the history has it.
     - name: Make a repository with a secret in its history
@@ -57,30 +79,15 @@ runs:
         annotations: false
         summary: false
 
-    - name: Check the outputs and the report
+    - name: Check that only the scan failed
       shell: bash
       env:
-        CLEAN_OK: ${{ steps.clean.outputs.ok }}
-        BROKEN_OK: ${{ steps.broken.outputs.ok }}
-        BROKEN_ERRORS: ${{ steps.broken.outputs.errors }}
-        REPORT: ${{ steps.broken.outputs.report }}
         SECRET_OUTCOME: ${{ steps.secret.outcome }}
         SECRET_OK: ${{ steps.secret.outputs.ok }}
         SECRET_REPORT: ${{ steps.secret.outputs.report }}
         UNSCANNED_REPORT: ${{ steps.unscanned.outputs.report }}
       run: |
-        test "$CLEAN_OK" = true
-        test "$BROKEN_OK" = false
-        test "$BROKEN_ERRORS" = 4
         test "$SECRET_OUTCOME" = failure
         test "$SECRET_OK" = false
         test -z "$SECRET_REPORT"
         test -n "$UNSCANNED_REPORT"
-        node -e '
-          const report = JSON.parse(require("fs").readFileSync(process.env.REPORT, "utf8"))
-          const rules = report.findings.map((f) => f.ruleId)
-          for (const rule of ["okforest/d2-syntax", "okforest/mermaid-syntax", "okf/type"]) {
-            if (!rules.includes(rule)) throw new Error(`no ${rule} finding in ${process.env.REPORT}`)
-          }
-          console.log(`report ok: ${report.findings.length} findings`)
-        '
