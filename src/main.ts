@@ -4,6 +4,7 @@ import { join, resolve } from "node:path"
 import * as core from "@actions/core"
 import { readTree } from "@okforest/okf/node"
 import {
+  type D2Module,
   type DiagramLoaders,
   type MermaidModule,
   type ReportFinding,
@@ -11,7 +12,6 @@ import {
   type ValidationReport,
   validate,
 } from "@okforest/validate"
-import { d2Loader } from "./d2.js"
 import { type FailOn, type Inputs, readInputs } from "./inputs.js"
 import { linksFromEnvironment, workspacePath } from "./locations.js"
 import { type SecretsScan, scanSecrets } from "./secrets.js"
@@ -34,7 +34,7 @@ const DIAGRAM_RULES = [
 ]
 
 export interface RunOptions {
-  /** Diagram engines; defaults to bundled Mermaid and D2 downloaded on demand. */
+  /** Diagram engines; defaults to the D2 and Mermaid shipped with the action. */
   diagrams?: DiagramLoaders
   /** The secret scan, given the tree's folder; defaults to Betterleaks, downloaded on demand. */
   scan?: (tree: string) => Promise<SecretsScan>
@@ -78,7 +78,7 @@ async function validateTree(options: RunOptions): Promise<void> {
 
   const result = await validate(await readTree(root), {
     diagrams: options.diagrams ?? {
-      d2: d2Loader({ warn: (message) => core.warning(message) }),
+      d2: () => import("@d2lang/d2") as Promise<D2Module>,
       mermaid: () => import("mermaid") as Promise<MermaidModule>,
     },
     ...(inputs.diagrams

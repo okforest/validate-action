@@ -123,13 +123,7 @@ jq -r '.findings[] | "\(.location.path):\(.location.start_line) \(.match.fingerp
 
 ## Diagram checks
 
-Mermaid is bundled with the action. D2 is about 32 MB (mostly WebAssembly), so
-it is downloaded from the npm registry only when the tree has a `d2` code
-block, checked against the checksum pinned in this release, and kept in the
-runner's tool cache for later steps in the job (and later jobs on self-hosted
-runners). If the download fails, for example on a runner without internet
-access, D2 diagrams are reported as not checked (`info`) and the rest of the
-validation runs as usual.
+D2 and Mermaid ship with the action, so nothing is downloaded to check them.
 
 Mermaid 13 checks every diagram type, pie charts and git graphs included. A
 diagram over one of Mermaid's limits (such as subgraphs nested over 100 deep)

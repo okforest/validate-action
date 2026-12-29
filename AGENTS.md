@@ -3,7 +3,7 @@
 `okforest/validate-action`: the GitHub Action that runs `@okforest/validate`
 (from [okforest/cli](https://github.com/okforest/cli)) on an OKF tree. The
 rules live there; this repository only adapts them to GitHub: inputs,
-outputs, annotations, the job summary, the D2 download, and the secret scan
+outputs, annotations, the job summary, and the secret scan
 (Betterleaks) that runs first.
 
 - Gates before any push: `pnpm build && pnpm test && pnpm typecheck && pnpm check`.
@@ -16,11 +16,10 @@ outputs, annotations, the job summary, the D2 download, and the secret scan
   `@types/node` describes 24: typecheck then catches what wouldn't run there.
   Keep both on 24 until Actions offers a newer runtime, whatever `pnpm
   outdated` says is latest.
-- Mermaid is bundled. D2 is never bundled or imported from `node_modules` at
-  run time: `src/d2.ts` downloads the version pinned in `src/d2-pin.ts` and
-  verifies its checksum. `pnpm pin` (run first by build, test, and
-  typecheck) generates that gitignored file from `pnpm-lock.yaml`; never edit
-  it by hand.
+- Mermaid is bundled. D2 finds its worker and WebAssembly by their place next
+  to it, so the build copies its files to `dist/d2/` (`scripts/copy-d2.mjs`)
+  and points the bundle's import there (`tsdown.config.ts`). Tests import it
+  from `node_modules`; only the self-test runs the copy.
 - The secret scan (`src/secrets.ts`) runs Betterleaks with the rules in
   `betterleaks.toml`, which the action reads at run time from the release tag.
   Never print a secret's value, and never let a scan that didn't finish pass:

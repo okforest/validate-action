@@ -3,8 +3,8 @@ description: >
   Run the action from this checkout, with dist/ already built, on the
   fixtures, and check its outputs and report. Used by ci.yaml and macos.yaml.
 
-# Every OS downloads, verifies, and extracts Betterleaks (for the secret scan)
-# and D2 (the clean tree has a D2 block).
+# Every OS downloads, verifies, and extracts Betterleaks (for the secret scan),
+# and runs the D2 shipped in dist/ (both trees have a D2 block).
 runs:
   using: composite
   steps:
