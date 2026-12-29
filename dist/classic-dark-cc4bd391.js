@@ -1,0 +1,96 @@
+import { DEFAULT_FONT_FAMILY } from "./fonts-8d24b6d5.js";
+import { INVERTED_SCALE, SERIES_TINTS, paletteSlots, series } from "./base-scales-6462cded.js";
+import { classicGitLabels, darkModeLabels, fixedGit, gitLabelRules } from "./scales-59110c49.js";
+import { CLASSIC_ARROWHEADS, CLASSIC_PADDING } from "./classic-geometry-f4132db8.js";
+// node_modules/.pnpm/@mermaid-js+core@13.0.0/node_modules/@mermaid-js/core/dist/theme/specs/classic-dark.js
+const theme = {
+	name: "classic-dark",
+	dark: true,
+	family: "classic",
+	base: {
+		primaryColor: "#1f2020",
+		secondaryColor: "#474949",
+		tertiaryColor: "#201f1f",
+		background: "#333333",
+		primaryTextColor: "#e0dfdf",
+		lineColor: "#d3d3d3",
+		fontFamily: DEFAULT_FONT_FAMILY,
+		fontSize: "16px"
+	},
+	tokens: {
+		strokeWidth: 1,
+		clusterStrokeWidth: 1,
+		radius: 5,
+		fontWeight: "normal",
+		spacing1: 4,
+		spacing2: 8,
+		spacing3: 16,
+		...CLASSIC_ARROWHEADS,
+		...CLASSIC_PADDING,
+		useGradient: false
+	},
+	rules: {
+		...gitLabelRules("invert(lightenHsl(#1f2020, 16%))", "#cccccc"),
+		noteBkgColor: "lightenHsl(mainBkg, 16%)",
+		clusterBkg: "lightenHsl(mainBkg, 16%)"
+	},
+	values: {
+		mainBkg: "#1f2020",
+		guideLineColor: "#d3d3d3",
+		border1: "#cccccc",
+		primaryBorderColor: "#cccccc",
+		secondaryBorderColor: "#2f2f2f",
+		tertiaryBorderColor: "#060606",
+		tertiaryTextColor: "#dfe0e0",
+		defaultLinkColor: "#d3d3d3",
+		headingTextColor: "lightgrey",
+		nestedBkg: "#555555",
+		scaleLabelColor: "#d3d3d3",
+		linkInkColor: "#d3d3d3",
+		mutedBorder: "#cccccc",
+		lineTextColor: "#000000",
+		textColor: "#cccccc",
+		nodeBorder: "#cccccc",
+		clusterBorder: "#ffffff40",
+		titleColor: "#f9fffe",
+		border2: "#ffffff40",
+		noteBorderColor: "#2f2f2f",
+		errorTextColor: "#dddddd",
+		rowBkg: "#2c2d2d",
+		rowAltBkg: "#060606",
+		canvasLineColor: "#d3d3d3"
+	},
+	palettes: {
+		plotColorArray: series("#3498db #2ecc71 #e74c3c #f1c40f #bdc3c7 #ffffff #34495e #9b59b6 #1abc9c #e67e22"),
+		cScale: [
+			"primaryColor",
+			"#0b0000",
+			"#4d1037",
+			"#3f5258",
+			"#4f2f1b",
+			"#6e0a0a",
+			"#3b0048",
+			"#995a01",
+			"#154706",
+			"#161722",
+			"#00296f",
+			"#01629c"
+		],
+		cScaleInv: INVERTED_SCALE,
+		seriesColorArray: [...paletteSlots((i) => `cScale${(i + 1) % 12}`), ...series(SERIES_TINTS)],
+		cScaleLabel: paletteSlots(() => "scaleLabelColor"),
+		...fixedGit([
+			"lightenHsl(ifSet(secondaryColor, lightenHsl(#1f2020, 16%)), 20%)",
+			"lightenHsl(cScale2, 20%)",
+			"lightenHsl(cScale3, 20%)",
+			"lightenHsl(cScale4, 20%)",
+			"lightenHsl(cScale5, 20%)",
+			"lightenHsl(cScale6, 10%)",
+			"lightenHsl(cScale7, 10%)",
+			"lightenHsl(cScale8, 20%)"
+		]),
+		gitBranchLabel: classicGitLabels("#d3d3d3")
+	},
+	darkModePalettes: { cScaleLabel: darkModeLabels() }
+};
+export { theme as default };
