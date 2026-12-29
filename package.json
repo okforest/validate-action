@@ -18,6 +18,7 @@
   "scripts": {
     "build": "node scripts/pin-d2.mjs && tsdown && node scripts/licenses.mjs",
     "pin": "node scripts/pin-d2.mjs",
+    "pin:betterleaks": "node scripts/pin-betterleaks.mjs",
     "test": "pnpm pin && vitest run",
     "test:coverage": "pnpm pin && vitest run --coverage",
     "typecheck": "pnpm pin && tsc --noEmit",

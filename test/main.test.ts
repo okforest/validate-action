@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { D2Module, MermaidModule, ValidationReport } from "@okforest/validate"
-import { failureMessage, run, TOOL } from "../src/main.js"
+import { failureMessage, type RunOptions, run, TOOL } from "../src/main.js"
 
 const workspace = fileURLToPath(new URL("..", import.meta.url))
 const diagrams = {
@@ -22,7 +22,12 @@ interface Run {
 /** Run the action as GitHub would: inputs and files through the environment. */
 async function act(
   inputs: Record<string, string>,
-  options: { tree?: string; env?: Record<string, string>; defaultDiagrams?: boolean } = {},
+  options: {
+    tree?: string
+    env?: Record<string, string>
+    defaultDiagrams?: boolean
+    scan?: RunOptions["scan"]
+  } = {},
 ): Promise<Run> {
   const temp = await mkdtemp(join(tmpdir(), "validate-action-"))
   const files = { output: join(temp, "output"), summary: join(temp, "summary") }
@@ -49,6 +54,7 @@ async function act(
   process.exitCode = undefined
   await run({
     ...(options.defaultDiagrams ? {} : { diagrams }),
+    scan: options.scan ?? (async () => ({ secrets: [], repository: workspace })),
     workspace: options.tree ?? workspace,
   })
   const exitCode = process.exitCode
@@ -248,6 +254,63 @@ describe("the action", () => {
       '::error::fail-on must be one of error, warning, never (got "sometimes").',
     )
     expect(result.exitCode).toBe(1)
+  })
+})
+
+describe("the secret scan", () => {
+  const secret = {
+    rule: "prose-password",
+    description: "A password written out in text",
+    path: "fixtures/broken/no-type.md",
+    line: 3,
+    commit: "0123456789abcdef",
+  }
+  const scan = async () => ({ secrets: [secret, { ...secret, line: 9 }], repository: workspace })
+
+  it("fails without validating, even with fail-on: never", async () => {
+    const result = await act({ path: "fixtures/broken", "fail-on": "never" }, { scan })
+    const annotations = result.stdout.filter((line) => line.startsWith("::"))
+    expect(annotations).toEqual([
+      expect.stringMatching(
+        /^::error title=Secret found,file=fixtures\/broken\/no-type\.md,line=3::A password written out in text \(prose-password\), in commit 0123456\. Replace it/,
+      ),
+      expect.stringContaining("line=9::"),
+      "::error::Found 2 secrets in the repository or its history, so fixtures/broken was not validated.",
+    ])
+    expect(result.exitCode).toBe(1)
+    expect(result.outputs).toEqual({ ok: "false" })
+    expect(result.summary).toContain("❌ 2 secrets found, so the tree was not validated")
+    expect(result.summary).toContain(
+      "| [fixtures/broken/no-type.md:3](https://github.com/acme/knowledge/blob/0123456789abcdef/fixtures/broken/no-type.md#L3) | 0123456 | A password written out in text | `prose-password` |",
+    )
+  })
+
+  it("lists them in the log without annotations or the summary", async () => {
+    const result = await act(
+      { path: "fixtures/clean", annotations: "false", summary: "false" },
+      { scan },
+    )
+    expect(result.stdout).toContain(
+      "fixtures/broken/no-type.md:3: A password written out in text (prose-password), in commit 0123456",
+    )
+    expect(result.stdout.filter((line) => line.startsWith("::error title="))).toEqual([])
+    expect(result.summary).toBe("")
+    expect(result.exitCode).toBe(1)
+  })
+
+  it("fails when the scan can't finish", async () => {
+    const failing = () => Promise.reject(new Error("The secret scan did not finish."))
+    const result = await act({ path: "fixtures/clean", "fail-on": "never" }, { scan: failing })
+    expect(result.stdout).toContain("::error::The secret scan did not finish.")
+    expect(result.outputs).toEqual({})
+    expect(result.exitCode).toBe(1)
+  })
+
+  it("doesn't run with secrets-scan: false", async () => {
+    const never = () => Promise.reject(new Error("scanned"))
+    const result = await act({ path: "fixtures/clean", "secrets-scan": "false" }, { scan: never })
+    expect(result.outputs.ok).toBe("true")
+    expect(result.exitCode).toBeUndefined()
   })
 })
 

@@ -31,14 +31,16 @@ commits that same build onto each release tag. The same goes for `src/d2-pin.ts`
 
 ## Layout
 
-| Path                                 | What it is                                                                                                 |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `action.yaml`                        | The action's inputs, outputs, and runtime (`node24`, `dist/index.js`).                                     |
-| `src/main.ts`                        | The run: read the tree, validate, then outputs, annotations, the job summary, and pass or fail.            |
-| `src/d2.ts`, `src/d2-pin.ts`         | D2 downloaded on demand and checked against the checksum `pnpm pin` writes from the lockfile (gitignored). |
-| `src/summary.ts`, `src/locations.ts` | The job summary, and workspace paths and links for findings.                                               |
-| `dist/`                              | The generated bundle GitHub runs: gitignored, built by `pnpm build`, committed only onto release tags.     |
-| `fixtures/clean`, `fixtures/broken`  | Trees the self-test runs the action on: Linux and Windows in CI, macOS weekly.                             |
+| Path                                 | What it is                                                                                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `action.yaml`                        | The action's inputs, outputs, and runtime (`node24`, `dist/index.js`).                                            |
+| `src/main.ts`                        | The run: scan for secrets, read the tree, validate, then outputs, annotations, the job summary, and pass or fail. |
+| `src/d2.ts`, `src/d2-pin.ts`         | D2 downloaded on demand and checked against the checksum `pnpm pin` writes from the lockfile (gitignored).        |
+| `src/secrets.ts`, `betterleaks.toml` | The secret scan, and its rules.                                                                                   |
+| `src/betterleaks-pin.ts`             | The Betterleaks release it downloads, with checksums, written by `pnpm pin:betterleaks` (committed).              |
+| `src/summary.ts`, `src/locations.ts` | The job summary, and workspace paths and links for findings.                                                      |
+| `dist/`                              | The generated bundle GitHub runs: gitignored, built by `pnpm build`, committed only onto release tags.            |
+| `fixtures/clean`, `fixtures/broken`  | Trees the self-test runs the action on: Linux and Windows in CI, macOS weekly.                                    |
 
 ## Updating dependencies
 
@@ -51,6 +53,12 @@ commits that same build onto each release tag. The same goes for `src/d2-pin.ts`
 - **D2** is not bundled; the action downloads it at run time. `pnpm build`
   writes the `@d2lang/d2` version and its checksum from `pnpm-lock.yaml` into
   `src/d2-pin.ts`, so upgrading it is the same as any other dependency.
+- **Betterleaks** isn't an npm package, so Dependabot can't track it. A weekly
+  workflow (`betterleaks.yaml`) opens an issue when there's a new release. Run
+  `pnpm pin:betterleaks`, which writes its version and checksums to
+  `src/betterleaks-pin.ts`, then the tests, which run that version on examples.
+  New rules can fail a user's CI on old content: read its release notes, scan a
+  few real trees with it, and say in the changeset what it newly finds.
 - **Dependabot** checks npm daily. A new `@okforest/validate` (with
   `@okforest/okf`) gets its own PR within a day of the cli release: add its
   changeset (the rules that changed, linking the cli's release notes) and
@@ -66,7 +74,7 @@ PR (an admin bypass, as above) releases the version. CI runs on the merged
 commit, and only when `check` and every `self-test` pass does its release job
 run: it commits the `dist/` artifact that the self-test just ran on Linux
 and Windows (not a new build) on top of the merged commit (on no
-branch), tags that commit `v1.2.3`, moves the major tag (`v1`) to it, and
+branch), tags that commit `v1.2.3`, moves the major tag (`v2`) to it, and
 creates the GitHub Release from the version's `CHANGELOG.md` section. Nothing
 is published to npm.
 
@@ -74,7 +82,7 @@ is published to npm.
 Releases), from v1.1.1: once a release is published, its tag (`v1.2.3`) can't
 be moved or deleted, so `@v1.2.3` always means the same code. Fix a bad
 release with a new patch release, not by moving its tag. Titles and notes can
-still be edited. The major tag (`v1`) is a plain tag, not a release, so the
+still be edited. The major tag (`v2`) is a plain tag, not a release, so the
 release job still moves it; the job warns if a new release didn't come out
 immutable.
 
@@ -86,4 +94,4 @@ listing was manual, since GitHub has no API for it: open the release, choose
 Marketplace Developer Agreement, and update the release.
 
 **Major versions.** A breaking change to inputs, outputs, or what fails the
-step needs a major version (`v2`): users pinned to `v1` keep getting 1.x.
+step needs a major version (`v3`): users pinned to `v2` keep getting 2.x.

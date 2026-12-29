@@ -1,5 +1,5 @@
 name: OKForest Validate
-description: Validate Open Knowledge Format (OKF) trees, with D2 and Mermaid diagram checks, annotations, and a job summary.
+description: Validate Open Knowledge Format (OKF) trees, with a secret scan, D2 and Mermaid diagram checks, annotations, and a job summary.
 author: Preneur LLC
 
 branding:
@@ -17,6 +17,15 @@ inputs:
       or warnings), or `never` (report only).
     required: false
     default: error
+  secrets-scan:
+    description: >
+      Scan the whole repository and its Git history for secrets with
+      Betterleaks (downloaded from GitHub, checksum-verified) before
+      validating. Any secret fails the step, whatever `fail-on` says. Check
+      out with `fetch-depth: 0` to cover the full history. Set to `false` to
+      skip the scan.
+    required: false
+    default: "true"
   diagrams:
     description: >
       Check D2 and Mermaid diagram syntax. D2 is downloaded from the npm
@@ -35,7 +44,7 @@ inputs:
 
 outputs:
   ok:
-    description: "`true` when there are no errors (warnings and info allowed)."
+    description: "`true` when there are no errors (warnings and info allowed). `false` when the secret scan finds anything: the tree isn't validated then, and the other outputs are empty."
   errors:
     description: The number of errors.
   warnings:

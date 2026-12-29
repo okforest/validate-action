@@ -1,5 +1,6 @@
 import type { ReportFinding, ValidationReport } from "@okforest/validate"
 import { findingUrl, type Links } from "./locations.js"
+import type { Secret } from "./secrets.js"
 
 /** Rows beyond this are left to the JSON report (a step summary is capped at 1 MiB). */
 export const MAX_ROWS = 1000
@@ -33,6 +34,38 @@ export function summaryMarkdown(
       `…and ${findings.length - max} more. Every finding is in the JSON report (the \`report\` output).`,
     )
   }
+  return `${out.join("\n")}\n`
+}
+
+/** The job summary when secrets are found: where each one is, never its value. */
+export function secretsMarkdown(
+  secrets: Secret[],
+  options: { advice: string; links?: Links; maxRows?: number },
+): string {
+  const max = options.maxRows ?? MAX_ROWS
+  const out = [
+    "## OKForest Validate",
+    "",
+    `❌ ${plural(secrets.length, "secret")} found, so the tree was not validated`,
+    "",
+    options.advice,
+    "",
+    "| Location | Commit | Secret | Rule |",
+    "|---|---|---|---|",
+  ]
+  for (const secret of secrets.slice(0, max)) {
+    const text = cell(`${secret.path}:${secret.line}`)
+    // The file as of the commit that added the secret, where the line is right.
+    const url = findingUrl(
+      options.links && { ...options.links, sha: secret.commit },
+      secret.path,
+      secret,
+    )
+    out.push(
+      `| ${url ? `[${text}](${url})` : text} | ${secret.commit.slice(0, 7)} | ${cell(secret.description)} | \`${cell(secret.rule)}\` |`,
+    )
+  }
+  if (secrets.length > max) out.push("", `…and ${secrets.length - max} more.`)
   return `${out.join("\n")}\n`
 }
 

@@ -1,5 +1,5 @@
 import { type Finding, ruleUrl, type ValidationReport } from "@okforest/validate"
-import { cell, summaryMarkdown } from "../src/summary.js"
+import { cell, secretsMarkdown, summaryMarkdown } from "../src/summary.js"
 
 const report = (findings: Finding[]): ValidationReport => ({
   schemaVersion: 1,
@@ -104,5 +104,24 @@ describe("summaryMarkdown", () => {
 describe("cell", () => {
   it("keeps a table cell on one line and escapes pipes and HTML outside code", () => {
     expect(cell("a | b\n<br> & `x | <y>`")).toBe("a \\| b &lt;br&gt; &amp; `x \\| <y>`")
+  })
+})
+
+describe("secretsMarkdown", () => {
+  const secret = { rule: "r", description: "A | key", path: "a.md", line: 2, commit: "0123456789" }
+
+  it("lists each secret, without links when the run has no repository", () => {
+    expect(secretsMarkdown([secret], { advice: "Replace it." })).toContain(
+      "❌ 1 secret found, so the tree was not validated\n\nReplace it.",
+    )
+    expect(secretsMarkdown([secret], { advice: "" })).toContain(
+      "| a.md:2 | 0123456 | A \\| key | `r` |",
+    )
+  })
+
+  it("stops at the most rows a summary holds", () => {
+    const text = secretsMarkdown([secret, secret, secret], { advice: "", maxRows: 1 })
+    expect(text.match(/a\.md:2/g)).toHaveLength(1)
+    expect(text).toContain("…and 2 more.")
   })
 })

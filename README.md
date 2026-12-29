@@ -7,9 +7,9 @@
 A GitHub Action that validates [Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format)
 trees on every pull request: the OKF specification, by the version each tree
 declares (0.2 or 0.3), OKForest conventions, and D2 and Mermaid diagram
-syntax. Each finding is annotated on
-its file and line, the job summary lists them all, and errors fail the check.
-It runs [`@okforest/validate`](https://github.com/okforest/cli/tree/main/packages/validate),
+syntax. Each finding is annotated on its file and line, the job summary lists
+them all, and errors fail the check. First, it [scans for secrets](#secret-scan)
+such as passwords and API keys. Validation runs [`@okforest/validate`](https://github.com/okforest/cli/tree/main/packages/validate),
 the same rules as `npx okforest validate`.
 
 ```yaml
@@ -29,7 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: okforest/validate-action@v1
+        with:
+          fetch-depth: 0 # so the secret scan covers the full history
+      - uses: okforest/validate-action@v2
 ```
 
 No Node setup or install step is needed. The action runs on Linux, macOS, and
@@ -37,13 +39,14 @@ Windows runners.
 
 ## Inputs
 
-| Input         | Default | What it does                                                                            |
-| ------------- | ------- | --------------------------------------------------------------------------------------- |
-| `path`        | `.`     | The tree's root folder, relative to the workspace.                                      |
-| `fail-on`     | `error` | What fails the step: `error`, `warning` (errors or warnings), or `never` (report only). |
-| `diagrams`    | `true`  | Check D2 and Mermaid diagram syntax. `false` skips the checks.                          |
-| `annotations` | `true`  | Annotate each finding on its file and line.                                             |
-| `summary`     | `true`  | List every finding in the job summary.                                                  |
+| Input          | Default | What it does                                                                               |
+| -------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `path`         | `.`     | The tree's root folder, relative to the workspace.                                         |
+| `fail-on`      | `error` | What fails the step: `error`, `warning` (errors or warnings), or `never` (report only).    |
+| `secrets-scan` | `true`  | Scan the repository and its history for secrets before validating. `false` skips the scan. |
+| `diagrams`     | `true`  | Check D2 and Mermaid diagram syntax. `false` skips the checks.                             |
+| `annotations`  | `true`  | Annotate each finding on its file and line.                                                |
+| `summary`      | `true`  | List every finding in the job summary.                                                     |
 
 Warnings and info never fail the step by default. A conformant tree with, say,
 a broken link still passes: the OKF specification says never to reject a bundle
@@ -53,14 +56,16 @@ for that.
 
 | Output                        | What it is                                                                                          |
 | ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| `ok`                          | `true` when there are no errors (warnings and info allowed).                                        |
+| `ok`                          | `true` when there are no errors (warnings and info allowed). `false` when secrets are found.        |
 | `errors`, `warnings`, `infos` | How many findings of each severity.                                                                 |
 | `report`                      | Path to the JSON report: the same document as `okforest validate --format json` (schema version 1). |
+
+When secrets are found the tree isn't validated, so only `ok` is set.
 
 For example, to keep the report with the run:
 
 ```yaml
-- uses: okforest/validate-action@v1
+- uses: okforest/validate-action@v2
   id: okf
   with:
     path: knowledge
@@ -69,6 +74,51 @@ For example, to keep the report with the run:
   with:
     name: okf-report
     path: ${{ steps.okf.outputs.report }}
+```
+
+## Secret scan
+
+Before validating, the action scans for passwords, API keys, tokens, and
+private keys with [Betterleaks](https://github.com/betterleaks/betterleaks):
+its built-in rules, plus [one of ours](betterleaks.toml) for passwords written
+in text ("the Wi-Fi password is …"). It reads the whole Git repository, not
+just `path`: every commit, branch, and tag that was checked out.
+
+- **Set `fetch-depth: 0`** on `actions/checkout`. By default it fetches only
+  the latest commit; the action then scans that, and warns that the history
+  wasn't checked.
+- **Any secret fails the step**, even with `fail-on: never`, and the tree isn't
+  validated, since validation messages can quote a page's text. The log,
+  annotations, and job summary say where each secret is, never its value.
+- **If the scan can't finish, the step fails.** That includes a runner that
+  can't download Betterleaks (about 12 MB, from GitHub, checked against the
+  checksum pinned in this release) and a partial clone (`filter`).
+- **Found secrets are never sent anywhere**, to check whether they work or for
+  any other reason.
+
+**If it finds a secret, replace it** (change the password, or revoke the key)
+wherever it's used. Deleting it from the page isn't enough: it stays in the Git
+history, where the scan will keep finding it. Once it's replaced, rewrite the
+history or ignore the old value, as below.
+
+### False positives
+
+Before committing the line, add `betterleaks:allow` to it, in a comment:
+
+```md
+Password: correct-horse-example <!-- betterleaks:allow -->
+```
+
+Once it's committed, earlier commits still have the line without the comment.
+Ignore the value instead: put its fingerprint in a `.betterleaksignore` file at
+the repository's root, one per line. To get it, with
+[Betterleaks](https://github.com/betterleaks/betterleaks#installation)
+installed:
+
+```sh
+curl -sSfLO https://raw.githubusercontent.com/okforest/validate-action/v2/betterleaks.toml
+betterleaks git . --config betterleaks.toml --redact --silent --output findings.json
+jq -r '.findings[] | "\(.location.path):\(.location.start_line) \(.match.fingerprint)"' findings.json
 ```
 
 ## Diagram checks
@@ -96,15 +146,26 @@ Each finding names its rule, which links to the rule's page on
 job summary's Rule column, at the end of each annotation, and as `docs` on
 each finding in the JSON report.
 
+## Moving from v1
+
+`v2` adds the secret scan. To upgrade:
+
+1. Change `@v1` to `@v2`, and set `fetch-depth: 0` on `actions/checkout`.
+2. If your workflow already runs Betterleaks (`okforest init` and the company
+   knowledge template add it), remove its version variable, its install and
+   scan steps, and `.betterleaks.toml`.
+
+`secrets-scan: false` keeps `v1`'s behavior. Everything else is the same.
+
 ## Versions
 
-`okforest/validate-action@v1` follows the latest 1.x release. Pin a release
-(`@v1.0.0`) or a commit SHA for fully reproducible runs. See
+`okforest/validate-action@v2` follows the latest 2.x release. Pin a release
+(`@v2.0.0`) or a commit SHA for fully reproducible runs. See
 [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/okforest/validate-action/releases).
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [Apache 2.0](LICENSE);
 the bundled third-party licenses are in each release's `dist/licenses.txt`
-([latest](https://github.com/okforest/validate-action/blob/v1/dist/licenses.txt)).
+([latest](https://github.com/okforest/validate-action/blob/v2/dist/licenses.txt)).
 OKForest™ is a trademark of Preneur LLC ([trademarks](TRADEMARKS.md)).
