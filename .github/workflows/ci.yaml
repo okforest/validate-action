@@ -65,6 +65,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # so the action scans the full history
 
       - uses: actions/download-artifact@v8
         with:
@@ -78,7 +80,7 @@ jobs:
   # holds dist/ (it is gitignored). The release commits the dist/ artifact
   # that the check job built and the self-test ran (not a new build)
   # on top of main's commit, on no branch; tags it v1.2.3; moves the
-  # major tag (v1) users pin to; and creates the GitHub Release from the
+  # major tag (v2) users pin to; and creates the GitHub Release from the
   # version's CHANGELOG.md section. Nothing is published to npm: an action
   # runs from this repository at a tag. The Action is listed on the GitHub
   # Marketplace, where each new release appears on its own (see

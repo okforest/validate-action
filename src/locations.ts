@@ -17,7 +17,7 @@ export interface Links {
 }
 
 /** Where a finding is on GitHub, or undefined when the run has no repository. */
-export function findingUrl(links: Links | undefined, path: string, finding: Finding) {
+export function findingUrl(links: Links | undefined, path: string, finding: Pick<Finding, "line">) {
   if (!links || path.startsWith("../") || isAbsolute(path)) return undefined
   const encoded = path.split("/").map(encodeURIComponent).join("/")
   const anchor = finding.line === undefined ? "" : `#L${finding.line}`

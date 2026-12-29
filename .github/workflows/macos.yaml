@@ -4,7 +4,7 @@ name: macOS
 # run ci.yaml's self-test on macOS. Not on PRs, and no release waits for it:
 # GitHub's macOS runners are scarce, and a job that finds none is cancelled
 # without running. Run it by hand before a release that changes how the action
-# reads files or downloads D2.
+# reads files or downloads D2 or Betterleaks.
 #
 # GitHub turns the schedule off after 60 days without activity in the
 # repository; turn it back on under Actions.
@@ -21,6 +21,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # so the action scans the full history
 
       - uses: pnpm/setup@v3
         with:

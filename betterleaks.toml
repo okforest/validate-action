@@ -1,0 +1,29 @@
+# The rules the action's secret scan runs (src/secrets.ts): Betterleaks'
+# built-in ones, plus one for passwords written in text.
+[extend]
+useDefault = true
+
+# The built-in generic-password rule expects code or config ("password = x").
+# This one also catches how people write passwords in prose ("the password is
+# x"), bold labels ("**Password:** x"), table cells ("| password | x |"), and
+# after a dash ("password — x"). Only in prose files: in code it flags
+# expressions ("password: z.string()"), which the built-in rules handle.
+# Proposed upstream: https://github.com/betterleaks/betterleaks/issues/502
+[[rules]]
+id = "prose-password"
+description = "A password written out in text"
+regex = '''(?i)\bpass(?:word|phrase|code)s?\b[^\n|]{0,30}?(?:\bis\b|:|=|—|–|\|)[\s*_|]*["'`]?([^\s"'`*|]{8,})'''
+path = '''(?i)\.(?:md|mdx|markdown|txt|rst|adoc)$'''
+valueGroup = 1
+keywords = ["password", "passphrase", "passcode"]
+# Discard low-entropy values, and values that say where the password is, not
+# what it is: a path, a link, or a password manager's name and nothing more
+# ("Passwords: 1Password, Engineering vault").
+filter = '''
+entropy(finding.secret) <= 3.0 ||
+matchesAny(finding.secret, [
+  `^/`,
+  `://`,
+  `(?i)^(?:1password|bitwarden|dashlane|keepass(?:xc)?|keychain|lastpass|nordpass|roboform)[,.;:)]*$`,
+])
+'''

@@ -4,6 +4,7 @@ export interface Inputs {
   /** The tree's root, as the user gave it (relative to the workspace). */
   path: string
   failOn: FailOn
+  secretsScan: boolean
   diagrams: boolean
   annotations: boolean
   summary: boolean
@@ -20,6 +21,7 @@ export function readInputs(getInput: (name: string) => string): Inputs {
   return {
     path: getInput("path").trim() || ".",
     failOn: failOn as FailOn,
+    secretsScan: boolean(getInput, "secrets-scan"),
     diagrams: boolean(getInput, "diagrams"),
     annotations: boolean(getInput, "annotations"),
     summary: boolean(getInput, "summary"),

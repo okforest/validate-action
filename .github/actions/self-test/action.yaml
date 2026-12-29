@@ -3,8 +3,8 @@ description: >
   Run the action from this checkout, with dist/ already built, on the
   fixtures, and check its outputs and report. Used by ci.yaml and macos.yaml.
 
-# The clean tree has a D2 block, so every OS downloads, verifies, and extracts
-# D2.
+# Every OS downloads, verifies, and extracts Betterleaks (for the secret scan)
+# and D2 (the clean tree has a D2 block).
 runs:
   using: composite
   steps:
@@ -22,6 +22,41 @@ runs:
         fail-on: never
         annotations: false
 
+    # A made-up password, in pieces so that scanning this repository doesn't
+    # find it, and deleted again: only the history has it.
+    - name: Make a repository with a secret in its history
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/secret/okf"
+        cd "$RUNNER_TEMP/secret"
+        git init --quiet
+        git config user.name "Self-test"
+        git config user.email "self-test@acme.example"
+        printf 'The admin password is %s%s for now.\n' Xk9mQ2 vLp7wR > okf/page.md
+        git add . && git commit --quiet -m "Add a page"
+        echo "Nothing here." > okf/page.md
+        git commit --quiet --all -m "Remove the password"
+
+    - name: Scan it (fails)
+      id: secret
+      continue-on-error: true
+      uses: ./
+      with:
+        path: ${{ runner.temp }}/secret/okf
+        fail-on: never
+        annotations: false
+        summary: false
+
+    - name: Validate it without the scan
+      id: unscanned
+      uses: ./
+      with:
+        path: ${{ runner.temp }}/secret/okf
+        secrets-scan: false
+        fail-on: never
+        annotations: false
+        summary: false
+
     - name: Check the outputs and the report
       shell: bash
       env:
@@ -29,10 +64,18 @@ runs:
         BROKEN_OK: ${{ steps.broken.outputs.ok }}
         BROKEN_ERRORS: ${{ steps.broken.outputs.errors }}
         REPORT: ${{ steps.broken.outputs.report }}
+        SECRET_OUTCOME: ${{ steps.secret.outcome }}
+        SECRET_OK: ${{ steps.secret.outputs.ok }}
+        SECRET_REPORT: ${{ steps.secret.outputs.report }}
+        UNSCANNED_REPORT: ${{ steps.unscanned.outputs.report }}
       run: |
         test "$CLEAN_OK" = true
         test "$BROKEN_OK" = false
         test "$BROKEN_ERRORS" = 4
+        test "$SECRET_OUTCOME" = failure
+        test "$SECRET_OK" = false
+        test -z "$SECRET_REPORT"
+        test -n "$UNSCANNED_REPORT"
         node -e '
           const report = JSON.parse(require("fs").readFileSync(process.env.REPORT, "utf8"))
           const rules = report.findings.map((f) => f.ruleId)

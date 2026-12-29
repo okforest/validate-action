@@ -7,6 +7,7 @@ describe("readInputs", () => {
     expect(readInputs(from({}))).toEqual({
       path: ".",
       failOn: "error",
+      secretsScan: true,
       diagrams: true,
       annotations: true,
       summary: true,
@@ -19,6 +20,7 @@ describe("readInputs", () => {
         from({
           path: " docs/knowledge ",
           "fail-on": "warning",
+          "secrets-scan": "false",
           diagrams: "false",
           annotations: "False",
           summary: "TRUE",
@@ -27,6 +29,7 @@ describe("readInputs", () => {
     ).toEqual({
       path: "docs/knowledge",
       failOn: "warning",
+      secretsScan: false,
       diagrams: false,
       annotations: false,
       summary: true,

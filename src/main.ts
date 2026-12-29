@@ -12,9 +12,10 @@ import {
   validate,
 } from "@okforest/validate"
 import { d2Loader } from "./d2.js"
-import { type FailOn, readInputs } from "./inputs.js"
+import { type FailOn, type Inputs, readInputs } from "./inputs.js"
 import { linksFromEnvironment, workspacePath } from "./locations.js"
-import { summaryMarkdown } from "./summary.js"
+import { type SecretsScan, scanSecrets } from "./secrets.js"
+import { secretsMarkdown, summaryMarkdown } from "./summary.js"
 
 /** The action's own name and version, as the JSON report records them. */
 export const TOOL = {
@@ -35,12 +36,14 @@ const DIAGRAM_RULES = [
 export interface RunOptions {
   /** Diagram engines; defaults to bundled Mermaid and D2 downloaded on demand. */
   diagrams?: DiagramLoaders
+  /** The secret scan, given the tree's folder; defaults to Betterleaks, downloaded on demand. */
+  scan?: (tree: string) => Promise<SecretsScan>
   env?: NodeJS.ProcessEnv
   /** The workspace the `path` input is relative to; defaults to the current directory. */
   workspace?: string
 }
 
-/** The action: validate the tree, then annotate, summarize, report, and pass or fail. */
+/** The action: scan for secrets, validate the tree, then annotate, summarize, report, and pass or fail. */
 export async function run(options: RunOptions = {}): Promise<void> {
   try {
     await validateTree(options)
@@ -57,6 +60,20 @@ async function validateTree(options: RunOptions): Promise<void> {
   const info = await stat(root).catch(() => undefined)
   if (!info?.isDirectory()) {
     throw new Error(`No such directory: ${inputs.path} (the path input is the tree's root folder).`)
+  }
+
+  // First, and alone when it finds anything: validation's messages can quote a
+  // page's values, which would copy a secret into the log.
+  if (inputs.secretsScan) {
+    const scan =
+      options.scan ??
+      ((tree) => scanSecrets(tree, { env, warn: (message) => core.warning(message) }))
+    const found = await scan(root)
+    if (found.secrets.length > 0) {
+      await reportSecrets(found, inputs, workspace, env)
+      return
+    }
+    core.info("No secrets found.")
   }
 
   const result = await validate(await readTree(root), {
@@ -82,8 +99,7 @@ async function validateTree(options: RunOptions): Promise<void> {
     for (const finding of report.findings) annotate(finding, toWorkspace(finding.file))
   }
   if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
-    const event = await readEvent(env)
-    const links = linksFromEnvironment(env, event)
+    const links = linksFromEnvironment(env, await readEvent(env))
     await appendFile(
       env.GITHUB_STEP_SUMMARY,
       summaryMarkdown(report, { toWorkspace, ...(links ? { links } : {}) }),
@@ -94,6 +110,43 @@ async function validateTree(options: RunOptions): Promise<void> {
   const failure = failureMessage(report, inputs.failOn)
   if (failure) core.setFailed(failure)
 }
+
+/** Annotate, summarize, and fail, whatever `fail-on` says, without the secrets' values. */
+async function reportSecrets(
+  { secrets, repository }: SecretsScan,
+  inputs: Inputs,
+  workspace: string,
+  env: NodeJS.ProcessEnv,
+): Promise<void> {
+  const toWorkspace = workspacePath(workspace, repository)
+  core.setOutput("ok", "false")
+  for (const secret of secrets) {
+    const text = `${secret.description} (${secret.rule}), in commit ${secret.commit.slice(0, 7)}`
+    const file = toWorkspace(secret.path)
+    if (inputs.annotations) {
+      core.error(`${text}. ${SECRET_ADVICE}`, {
+        title: "Secret found",
+        file,
+        startLine: secret.line,
+      })
+    } else {
+      core.info(`${file}:${secret.line}: ${text}`)
+    }
+  }
+  if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
+    const links = linksFromEnvironment(env, undefined)
+    await appendFile(
+      env.GITHUB_STEP_SUMMARY,
+      secretsMarkdown(secrets, { advice: SECRET_ADVICE, ...(links ? { links } : {}) }),
+    )
+  }
+  core.setFailed(
+    `Found ${plural(secrets.length, "secret")} in the repository or its history, so ${inputs.path} was not validated.`,
+  )
+}
+
+const SECRET_ADVICE =
+  "Replace it with a new one wherever it's used: deleting it here isn't enough, since it stays in the Git history. Not a secret? See https://github.com/okforest/validate-action#false-positives"
 
 const ANNOTATE = { error: core.error, warning: core.warning, info: core.notice } as const
 
