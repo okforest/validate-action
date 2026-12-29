@@ -6,8 +6,7 @@ catalog:
   # Exact, not caret, per https://biomejs.dev/internals/versioning/.
   "@biomejs/biome": 2.6.12
   "@changesets/cli": ^3.2.0
-  # Exact: D2 is not bundled but downloaded at run time; `pnpm build` pins
-  # this version and its lockfile checksum into src/d2-pin.ts.
+  # Exact: `pnpm build` copies this version into dist/, by its files' paths.
   "@d2lang/d2": 0.5.1
   "@okforest/okf": ^0.22.3
   "@okforest/validate": ^0.22.3

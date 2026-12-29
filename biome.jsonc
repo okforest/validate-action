@@ -2,8 +2,7 @@
   // Use local Biome schema from node_modules
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 
-  // Respect .gitignore (skips node_modules/, coverage/, dist/, the generated
-  // D2 pin, etc.). Fixtures are data, not source: hand-made trees are kept
+  // Respect .gitignore (skips node_modules/, coverage/, dist/, etc.). Fixtures are data, not source: hand-made trees are kept
   // byte-for-byte. pnpm and Changesets own the formatting of the lockfile,
   // changesets, and the changelog.
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },

@@ -2,7 +2,8 @@
 // into dist/, as the licenses of most of them require when redistributing.
 // The bundler marks each module with a comment naming its path (`// <path>`,
 // or `//#region <path>` from older tsdown), so the list is exactly what dist/
-// contains, not every production dependency.
+// contains, not every production dependency. D2 is copied beside the bundle
+// instead (copy-d2.mjs), so it's added by name.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -21,13 +22,18 @@ for (const file of readdirSync(dist)) {
   }
 }
 
+const copied = "node_modules/@d2lang/d2"
+const d2 = JSON.parse(readFileSync(new URL(`${copied}/package.json`, root), "utf8"))
+const bundled = packages.size
+packages.set(`${d2.name}@${d2.version}`, { dir: copied, manifest: d2 })
+
 // No packages means the markers changed again, not that nothing is bundled.
-if (packages.size === 0) {
+if (bundled === 0) {
   console.error("dist/licenses.txt: no bundled packages found; check the bundler's module comments")
   process.exit(1)
 }
 
-const LICENSE_FILE = /^(licen[cs]e|copying|notice)(\.(md|txt))?$/i
+const LICENSE_FILE = /^(licen[cs]e|copying|notice|third_party_notices)(\.(md|txt))?$/i
 const sections = [...packages]
   .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   .map(([id, { dir, manifest }]) => {
@@ -41,6 +47,8 @@ const sections = [...packages]
     return [
       `${id}`,
       `License: ${license}`,
+      // The MPL asks for where to get the source.
+      ...(license.startsWith("MPL") ? [`Source: ${manifest.repository.url}`] : []),
       "",
       ...(texts.length ? texts : ["(no license file in the package)"]),
     ].join("\n")

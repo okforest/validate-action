@@ -15,8 +15,8 @@ protected (the "Protect main" ruleset): changes land through pull requests
 once `check` and both `self-test` jobs (Linux and Windows) pass. macOS is
 tested weekly instead, since GitHub is short of macOS runners: run the
 [macOS workflow](https://github.com/okforest/validate-action/actions/workflows/macos.yaml)
-by hand before a release that changes how the action reads files or downloads
-D2. Repository admins can bypass the ruleset, for small direct commits and for
+by hand before a release that changes how the action reads files, loads
+D2, or downloads Betterleaks. Repository admins can bypass the ruleset, for small direct commits and for
 merging "Version Packages" PRs, whose checks never run (GitHub runs no
 workflows for PRs that a workflow opens). `pnpm install` fetches the pinned pnpm and Node versions automatically
 (`packageManager` and `devEngines` in `package.json`).
@@ -26,8 +26,7 @@ at the tag a workflow names, with no install or build step, so `dist/` is the
 code users run, but it only needs to exist on release tags. It is gitignored
 on `main`: `pnpm build` writes it (plus `dist/licenses.txt`) for local runs and
 CI, whose self-test runs the action on that build, and CI's release job
-commits that same build onto each release tag. The same goes for `src/d2-pin.ts`, which
-`pnpm pin` writes from the lockfile.
+commits that same build onto each release tag.
 
 ## Layout
 
@@ -35,10 +34,10 @@ commits that same build onto each release tag. The same goes for `src/d2-pin.ts`
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `action.yaml`                        | The action's inputs, outputs, and runtime (`node24`, `dist/index.js`).                                            |
 | `src/main.ts`                        | The run: scan for secrets, read the tree, validate, then outputs, annotations, the job summary, and pass or fail. |
-| `src/d2.ts`, `src/d2-pin.ts`         | D2 downloaded on demand and checked against the checksum `pnpm pin` writes from the lockfile (gitignored).        |
 | `src/secrets.ts`, `betterleaks.toml` | The secret scan, and its rules.                                                                                   |
 | `src/betterleaks-pin.ts`             | The Betterleaks release it downloads, with checksums, written by `pnpm pin:betterleaks` (committed).              |
 | `src/summary.ts`, `src/locations.ts` | The job summary, and workspace paths and links for findings.                                                      |
+| `scripts/copy-d2.mjs`                | Copies D2 into `dist/d2/` when the action is built.                                                               |
 | `dist/`                              | The generated bundle GitHub runs: gitignored, built by `pnpm build`, committed only onto release tags.            |
 | `fixtures/clean`, `fixtures/broken`  | Trees the self-test runs the action on: Linux and Windows in CI, macOS weekly.                                    |
 
@@ -50,9 +49,9 @@ commits that same build onto each release tag. The same goes for `src/d2-pin.ts`
   or the report, follow it with a release here** (bump, plus a changeset), or
   Action users keep the old rules. A cli release without such changes (like
   0.2.2) can wait for the next one.
-- **D2** is not bundled; the action downloads it at run time. `pnpm build`
-  writes the `@d2lang/d2` version and its checksum from `pnpm-lock.yaml` into
-  `src/d2-pin.ts`, so upgrading it is the same as any other dependency.
+- **D2** ships in `dist/d2/`, copied from `node_modules` by the build, so
+  upgrading it is the same as any other dependency. Each upgrade adds about
+  6 MB to the release tags.
 - **Betterleaks** isn't an npm package, so Dependabot can't track it. A weekly
   workflow (`betterleaks.yaml`) opens an issue when there's a new release. Run
   `pnpm pin:betterleaks`, which writes its version and checksums to

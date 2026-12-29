@@ -16,18 +16,18 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "node scripts/pin-d2.mjs && tsdown && node scripts/licenses.mjs",
-    "pin": "node scripts/pin-d2.mjs",
+    "build": "tsdown && node scripts/copy-d2.mjs && node scripts/licenses.mjs",
     "pin:betterleaks": "node scripts/pin-betterleaks.mjs",
-    "test": "pnpm pin && vitest run",
-    "test:coverage": "pnpm pin && vitest run --coverage",
-    "typecheck": "pnpm pin && tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
     "check": "biome check",
     "check:fix": "biome check --write"
   },
   "dependencies": {
     "@actions/core": "catalog:",
     "@actions/tool-cache": "catalog:",
+    "@d2lang/d2": "catalog:",
     "@okforest/okf": "catalog:",
     "@okforest/validate": "catalog:",
     "mermaid": "catalog:"
@@ -35,7 +35,6 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@changesets/cli": "catalog:",
-    "@d2lang/d2": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "tsdown": "catalog:",

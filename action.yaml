@@ -28,9 +28,7 @@ inputs:
     default: "true"
   diagrams:
     description: >
-      Check D2 and Mermaid diagram syntax. D2 is downloaded from the npm
-      registry (about 32 MB, checksum-verified) only when the tree has a `d2`
-      block. Set to `false` to skip diagram checks.
+      Check D2 and Mermaid diagram syntax. Set to `false` to skip diagram checks.
     required: false
     default: "true"
   annotations:

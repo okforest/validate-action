@@ -233,6 +233,9 @@ importers:
       '@actions/tool-cache':
         specifier: 'catalog:'
         version: 4.0.0
+      '@d2lang/d2':
+        specifier: 'catalog:'
+        version: 0.5.1
       '@okforest/okf':
         specifier: 'catalog:'
         version: 0.22.3
@@ -249,9 +252,6 @@ importers:
       '@changesets/cli':
         specifier: 'catalog:'
         version: 3.2.0
-      '@d2lang/d2':
-        specifier: 'catalog:'
-        version: 0.5.1
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5
