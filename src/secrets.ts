@@ -68,7 +68,7 @@ export async function scanSecrets(tree: string, options: ScanOptions = {}): Prom
   }
   if (await isShallow(repository)) {
     warn(
-      "The secret scan covers only the commits that were checked out, so a secret in an earlier commit would be missed. Set fetch-depth: 0 on actions/checkout to scan the full history.",
+      "The secrets scan covers only the commits that were checked out, so a secret in an earlier commit would be missed. Set fetch-depth: 0 on actions/checkout to scan the full history.",
     )
   }
 
@@ -98,7 +98,7 @@ export async function scanSecrets(tree: string, options: ScanOptions = {}): Prom
     // secrets found, when it couldn't read the repository or its config.
     const report = await readReport(output)
     if (report?.scan.state !== "complete" || (code !== 0 && code !== 1)) {
-      throw new Error(`The secret scan did not finish: ${reason(stderr, code)} ${OPT_OUT}`)
+      throw new Error(`The secrets scan did not finish: ${reason(stderr, code)} ${OPT_OUT}`)
     }
     return { secrets: report.findings.map(toSecret), repository }
   } finally {

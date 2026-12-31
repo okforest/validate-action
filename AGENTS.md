@@ -3,7 +3,7 @@
 `okforest/validate-action`: the GitHub Action that runs `@okforest/validate`
 (from [okforest/cli](https://github.com/okforest/cli)) on an OKF tree. The
 rules live there; this repository only adapts them to GitHub: inputs,
-outputs, annotations, the job summary, and the secret scan
+outputs, annotations, the job summary, and the secrets scan
 (Betterleaks) that runs first.
 
 - Gates before any push: `pnpm build && pnpm test && pnpm typecheck && pnpm check`.
@@ -20,7 +20,7 @@ outputs, annotations, the job summary, and the secret scan
   to it, so the build copies its files to `dist/d2/` (`scripts/copy-d2.mjs`)
   and points the bundle's import there (`tsdown.config.ts`). Tests import it
   from `node_modules`; only the self-test runs the copy.
-- The secret scan (`src/secrets.ts`) runs Betterleaks with the rules in
+- The secrets scan (`src/secrets.ts`) runs Betterleaks with the rules in
   `betterleaks.toml`, which the action reads at run time from the release tag.
   Never print a secret's value, and never let a scan that didn't finish pass:
   go by the report's `scan.state`, since Betterleaks' exit code 1 also means
