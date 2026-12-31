@@ -8,7 +8,7 @@ A GitHub Action that validates [Open Knowledge Format (OKF)](https://github.com/
 trees on every pull request: the OKF specification, by the version each tree
 declares (0.2 or 0.3), OKForest conventions, and D2 and Mermaid diagram
 syntax. Each finding is annotated on its file and line, the job summary lists
-them all, and errors fail the check. First, it [scans for secrets](#secret-scan)
+them all, and errors fail the check. First, it [scans for secrets](#secrets-scan)
 such as passwords and API keys. Validation runs [`@okforest/validate`](https://github.com/okforest/cli/tree/main/packages/validate),
 the same rules as `npx okforest validate`.
 
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # so the secret scan covers the full history
+          fetch-depth: 0 # so the secrets scan covers the full history
       - uses: okforest/validate-action@v2
 ```
 
@@ -76,7 +76,7 @@ For example, to keep the report with the run:
     path: ${{ steps.okf.outputs.report }}
 ```
 
-## Secret scan
+## Secrets scan
 
 Before validating, the action scans for passwords, API keys, tokens, and
 private keys with [Betterleaks](https://github.com/betterleaks/betterleaks):
@@ -142,7 +142,7 @@ each finding in the JSON report.
 
 ## Moving from v1
 
-`v2` adds the secret scan. To upgrade:
+`v2` adds the secrets scan. To upgrade:
 
 1. Change `@v1` to `@v2`, and set `fetch-depth: 0` on `actions/checkout`.
 2. If your workflow already runs Betterleaks (`okforest init` and the company

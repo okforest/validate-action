@@ -164,7 +164,7 @@ describe("scanSecrets with the pinned Betterleaks", () => {
     const from = pathToFileURL(dir).href
     git(clone, "clone", "--quiet", "--no-checkout", "--filter=blob:none", from, "partial")
     await expect(scan(join(clone, "partial"))).rejects.toThrow(
-      /^The secret scan did not finish: .*object not found.* secrets-scan: false\.$/,
+      /^The secrets scan did not finish: .*object not found.* secrets-scan: false\.$/,
     )
   })
 })

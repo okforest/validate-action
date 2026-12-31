@@ -257,7 +257,7 @@ describe("the action", () => {
   })
 })
 
-describe("the secret scan", () => {
+describe("the secrets scan", () => {
   const secret = {
     rule: "prose-password",
     description: "A password written out in text",
@@ -299,9 +299,9 @@ describe("the secret scan", () => {
   })
 
   it("fails when the scan can't finish", async () => {
-    const failing = () => Promise.reject(new Error("The secret scan did not finish."))
+    const failing = () => Promise.reject(new Error("The secrets scan did not finish."))
     const result = await act({ path: "fixtures/clean", "fail-on": "never" }, { scan: failing })
-    expect(result.stdout).toContain("::error::The secret scan did not finish.")
+    expect(result.stdout).toContain("::error::The secrets scan did not finish.")
     expect(result.outputs).toEqual({})
     expect(result.exitCode).toBe(1)
   })

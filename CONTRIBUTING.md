@@ -34,7 +34,7 @@ commits that same build onto each release tag.
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `action.yaml`                        | The action's inputs, outputs, and runtime (`node24`, `dist/index.js`).                                            |
 | `src/main.ts`                        | The run: scan for secrets, read the tree, validate, then outputs, annotations, the job summary, and pass or fail. |
-| `src/secrets.ts`, `betterleaks.toml` | The secret scan, and its rules.                                                                                   |
+| `src/secrets.ts`, `betterleaks.toml` | The secrets scan, and its rules.                                                                                  |
 | `src/betterleaks-pin.ts`             | The Betterleaks release it downloads, with checksums, written by `pnpm pin:betterleaks` (committed).              |
 | `src/summary.ts`, `src/locations.ts` | The job summary, and workspace paths and links for findings.                                                      |
 | `scripts/copy-d2.mjs`                | Copies D2 into `dist/d2/` when the action is built.                                                               |

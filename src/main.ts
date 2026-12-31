@@ -36,7 +36,7 @@ const DIAGRAM_RULES = [
 export interface RunOptions {
   /** Diagram engines; defaults to the D2 and Mermaid shipped with the action. */
   diagrams?: DiagramLoaders
-  /** The secret scan, given the tree's folder; defaults to Betterleaks, downloaded on demand. */
+  /** The secrets scan, given the tree's folder; defaults to Betterleaks, downloaded on demand. */
   scan?: (tree: string) => Promise<SecretsScan>
   env?: NodeJS.ProcessEnv
   /** The workspace the `path` input is relative to; defaults to the current directory. */

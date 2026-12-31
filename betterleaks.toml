@@ -1,4 +1,4 @@
-# The rules the action's secret scan runs (src/secrets.ts): Betterleaks'
+# The rules the action's secrets scan runs (src/secrets.ts): Betterleaks'
 # built-in ones, plus one for passwords written in text.
 [extend]
 useDefault = true
