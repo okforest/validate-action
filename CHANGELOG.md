@@ -1,5 +1,11 @@
 # validate-action
 
+## 2.0.1
+
+### Patch Changes
+
+- 8903ba8: The action's description and messages say "secrets scan" rather than "secret scan", matching the `secrets-scan` input. Nothing else changes.
+
 ## 2.0.0
 
 ### Major Changes
