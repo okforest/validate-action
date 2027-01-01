@@ -196,8 +196,8 @@ catalogs:
       specifier: ^3.2.0
       version: 3.2.0
     '@d2lang/d2':
-      specifier: 0.5.1
-      version: 0.5.1
+      specifier: 0.5.2
+      version: 0.5.2
     '@okforest/okf':
       specifier: ^0.23.0
       version: 0.23.0
@@ -235,13 +235,13 @@ importers:
         version: 4.0.0
       '@d2lang/d2':
         specifier: 'catalog:'
-        version: 0.5.1
+        version: 0.5.2
       '@okforest/okf':
         specifier: 'catalog:'
         version: 0.23.0
       '@okforest/validate':
         specifier: 'catalog:'
-        version: 0.23.0(@d2lang/d2@0.5.1)(mermaid@13.0.0)
+        version: 0.23.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)
       mermaid:
         specifier: 'catalog:'
         version: 13.0.0
@@ -450,8 +450,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@d2lang/d2@0.5.1':
-    resolution: {integrity: sha512-H+mwQ3J1nyFcWughe5KcqY4Hg8bP/p5koetyA/O6Xpwp0Vau0+8QHLt1KarZ5pgFvUlc6AFumqXeC7k1+UQNCQ==}
+  '@d2lang/d2@0.5.2':
+    resolution: {integrity: sha512-eSMz1UDy2tZ00eRmgUkCNlOZZW1P3xgCn5pgixsZ6L5B8G48tItvhcNFIOO2ypCdEXMeHReE2ZY8cEde9ZLWlA==}
     hasBin: true
 
   '@emnapi/core@2.0.0-beta.2':
@@ -2085,7 +2085,7 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 2.0.0
 
-  '@d2lang/d2@0.5.1': {}
+  '@d2lang/d2@0.5.2': {}
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -2324,12 +2324,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@okforest/validate@0.23.0(@d2lang/d2@0.5.1)(mermaid@13.0.0)':
+  '@okforest/validate@0.23.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)':
     dependencies:
       '@cfworker/json-schema': 4.2.0
       '@okforest/okf': 0.23.0
     optionalDependencies:
-      '@d2lang/d2': 0.5.1
+      '@d2lang/d2': 0.5.2
       mermaid: 13.0.0
     transitivePeerDependencies:
       - supports-color
