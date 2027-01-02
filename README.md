@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # so the secrets scan covers the full history
+          fetch-depth: 0 # for the secrets scan, and to compare a pull request with its base
       - uses: okforest/validate-action@v2
 ```
 
@@ -43,6 +43,7 @@ Windows runners.
 | -------------- | ------- | ------------------------------------------------------------------------------------------ |
 | `path`         | `.`     | The tree's root folder, relative to the workspace.                                         |
 | `fail-on`      | `error` | What fails the step: `error`, `warning` (errors or warnings), or `never` (report only).    |
+| `enforce`      | `new`   | On a pull request, what counts toward `fail-on`: `new` findings only, or `all` of them.    |
 | `secrets-scan` | `true`  | Scan the repository and its history for secrets before validating. `false` skips the scan. |
 | `diagrams`     | `true`  | Check D2 and Mermaid diagram syntax. `false` skips the checks.                             |
 | `annotations`  | `true`  | Annotate each finding on its file and line.                                                |
@@ -128,6 +129,27 @@ D2 and Mermaid ship with the action, so nothing is downloaded to check them.
 Mermaid 13 checks every diagram type, pie charts and git graphs included. A
 diagram over one of Mermaid's limits (such as subgraphs nested over 100 deep)
 is reported as not checked.
+
+## Pull requests
+
+A pull request fails only for the problems it adds. Those already on the branch
+it's going into are listed apart in the job summary, aren't annotated, and have
+`existing: true` in the JSON report. The `ok`, `errors`, `warnings`, and
+`infos` outputs still cover everything.
+
+- **It's compared with its target branch**, whatever that's called, never with
+  your last push: an error you haven't fixed yet still fails.
+- **The whole tree is compared**, so a link you break by deleting a page counts,
+  though you didn't edit the page it's on.
+- **If you change the rules** (the settings, a type's schema, or the tree's OKF
+  version), pages that now break them don't fail the pull request. A warning
+  says how many problems it leaves, since the push that merges it checks
+  everything.
+- **Secrets always fail it**, new or old.
+
+This needs `fetch-depth: 0` on `actions/checkout`. Without it, a warning says
+so and everything counts. Everything also counts on a push or any other run,
+and on pull requests too with `enforce: all`.
 
 ## Changing the rules
 

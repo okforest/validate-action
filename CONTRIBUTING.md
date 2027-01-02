@@ -36,6 +36,7 @@ commits that same build onto each release tag.
 | `src/main.ts`                        | The run: scan for secrets, read the tree, validate, then outputs, annotations, the job summary, and pass or fail. |
 | `src/secrets.ts`, `betterleaks.toml` | The secrets scan, and its rules.                                                                                  |
 | `src/betterleaks-pin.ts`             | The Betterleaks release it downloads, with checksums, written by `pnpm pin:betterleaks` (committed).              |
+| `src/base.ts`                        | What a pull request adds: checks the commit it goes on top of, and marks what was there.                          |
 | `src/summary.ts`, `src/locations.ts` | The job summary, and workspace paths and links for findings.                                                      |
 | `scripts/copy-d2.mjs`                | Copies D2 into `dist/d2/` when the action is built.                                                               |
 | `dist/`                              | The generated bundle GitHub runs: gitignored, built by `pnpm build`, committed only onto release tags.            |

@@ -22,6 +22,16 @@ runs:
         fail-on: never
         annotations: false
 
+    # Its errors are on main already, so a pull request passes. One that adds an
+    # error to this fixture fails here: merge it with an admin bypass.
+    - name: Validate the broken tree as a pull request (passes)
+      if: github.event_name == 'pull_request'
+      uses: ./
+      with:
+        path: fixtures/broken
+        secrets-scan: false
+        annotations: false
+
     # Before the runs below: steps in a composite action share GITHUB_ACTION,
     # so each run here writes its report over the last one's.
     - name: Check the outputs and the report
