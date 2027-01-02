@@ -1,4 +1,4 @@
-import type { ReportFinding, ValidationReport } from "@okforest/validate"
+import { type ReportFinding, relaxedSummary, type ValidationReport } from "@okforest/validate"
 import { findingUrl, type Links } from "./locations.js"
 import type { Secret } from "./secrets.js"
 
@@ -8,7 +8,7 @@ export const MAX_ROWS = 1000
 const ICON = { error: "❌", warning: "⚠️", info: "ℹ️" } as const
 const LABEL = { error: "Error", warning: "Warning", info: "Info" } as const
 
-/** The job summary: totals, then every finding as a table row. */
+/** The job summary: totals, the rules the tree relaxes, then every finding as a table row. */
 export function summaryMarkdown(
   report: ValidationReport,
   options: { toWorkspace: (file: string) => string; links?: Links; maxRows?: number },
@@ -17,13 +17,16 @@ export function summaryMarkdown(
   const max = options.maxRows ?? MAX_ROWS
   const scope = `${plural(summary.concepts, "concept")} in ${plural(summary.files, "file")}`
   const tree = `\`${report.path}\``
+  const relaxed = relaxedSummary(report.adjusted)
   const out = ["## OKForest Validate", ""]
   if (findings.length === 0) {
     out.push(`✅ No problems · ${scope} · ${tree}`)
+    if (relaxed) out.push("", relaxed)
     return `${out.join("\n")}\n`
   }
   const counts = `${plural(summary.errors, "error")}, ${plural(summary.warnings, "warning")}, ${summary.infos} info`
   out.push(`${summary.ok ? "✅" : "❌"} ${counts} · ${scope} · ${tree}`, "")
+  if (relaxed) out.push(relaxed, "")
   out.push("| | Location | Finding | Rule |", "|---|---|---|---|")
   for (const finding of findings.slice(0, max)) {
     out.push(row(finding, options.toWorkspace(finding.file), options.links))

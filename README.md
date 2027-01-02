@@ -129,6 +129,21 @@ Mermaid 13 checks every diagram type, pie charts and git graphs included. A
 diagram over one of Mermaid's limits (such as subgraphs nested over 100 deep)
 is reported as not checked.
 
+## Changing the rules
+
+A tree can change the rules it's checked by, in its `.okforest/settings.yaml`,
+so the action, the CLI, and everyone editing the tree go by the same ones:
+
+```yaml
+rules:
+  okforest/slug: off
+  okf/broken-link: error
+```
+
+Each rule can be `off`, `info`, `warning`, or `error`. What OKF requires is
+always an error. The log and the job summary say how many rules the tree
+relaxes, and the JSON report lists every rule it changes, in `adjusted`.
+
 ## Annotations
 
 GitHub keeps at most 10 error, 10 warning, and 10 notice (info) annotations

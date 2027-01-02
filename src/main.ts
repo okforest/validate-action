@@ -8,6 +8,7 @@ import {
   type DiagramLoaders,
   type MermaidModule,
   type ReportFinding,
+  relaxedSummary,
   toReport,
   type ValidationReport,
   validate,
@@ -107,6 +108,8 @@ async function validateTree(options: RunOptions): Promise<void> {
   }
 
   core.info(totals(report))
+  const relaxed = relaxedSummary(report.adjusted)
+  if (relaxed) core.info(relaxed)
   const failure = failureMessage(report, inputs.failOn)
   if (failure) core.setFailed(failure)
 }
