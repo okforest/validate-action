@@ -56,7 +56,7 @@ describe("summaryMarkdown", () => {
         "|---|---|---|---|",
         "| ❌ Error | docs/a.md | No. | [`okf/type`](https://www.okforest.ai/docs/rules/okf/type/) |",
         "",
-        "### Already there",
+        "### Pre-existing",
         "",
         "0 errors, 1 warning, 0 info from before this change, which it doesn't have to fix.",
         "",
@@ -74,7 +74,7 @@ describe("summaryMarkdown", () => {
 
     const oldError = report([{ ...error, existing: true }])
     expect(summaryMarkdown(oldError, { toWorkspace, compared: true })).toContain(
-      "✅ No new problems · 3 concepts in 4 files · `docs`\n\n### Already there\n\n1 error,",
+      "✅ No new problems · 3 concepts in 4 files · `docs`\n\n### Pre-existing\n\n1 error,",
     )
   })
 

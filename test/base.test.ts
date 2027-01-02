@@ -92,7 +92,7 @@ describe("a pull request", () => {
     expect(problems(result)).toEqual([])
     expect(result.outputs).toMatchObject({ ok: "false", errors: "1" })
     expect(result.summary).toContain("✅ No new problems")
-    expect(result.summary).toContain("### Already there")
+    expect(result.summary).toContain("### Pre-existing")
   })
 
   it("fails for an error it adds, and still does when a second push doesn't fix it", async () => {

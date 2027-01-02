@@ -44,7 +44,7 @@ export function summaryMarkdown(
   if (shown.length > 0) out.push(...table(shown))
   const rest = existing.slice(0, max - shown.length)
   if (existing.length > 0) {
-    out.push("", "### Already there", "")
+    out.push("", "### Pre-existing", "")
     out.push(`${counts(existing)} from before this change, which it doesn't have to fix.`)
   }
   if (rest.length > 0) out.push(...table(rest))
