@@ -226,6 +226,14 @@ describe("a pull request", () => {
     }
     const result = await mine.on(event, {}, "pull_request", other.repo)
     expect(found(result)).toEqual(["new new.md okf/datetime", "new old.md okf/datetime"])
+
+    // Nor the target itself, in the pull request's own repository.
+    git(mine.repo, "switch", "--quiet", "main")
+    const target = await mine.on(event)
+    expect(found(target)).toEqual(["new old.md okf/datetime"])
+    expect(problems(target)).toContainEqual(
+      expect.stringMatching(/^::warning::Every finding counts/),
+    )
   })
 
   it("doesn't compare with a fork's own branches", async () => {
@@ -301,12 +309,18 @@ describe("a pull request", () => {
     )
   })
 
-  it("counts all of a tree it adds", async () => {
-    const { repo, commit, check } = await repository()
+  it.each([
+    ["in a new folder", undefined],
+    ["where only files that aren't its pages were", ".github/PULL_REQUEST_TEMPLATE.md"],
+    ["where only files it ignores were", "README.md"],
+  ])("counts all of a tree it adds %s", async (_, there) => {
+    const { repo, commit, check } = await repository("main", {
+      ...(there ? { [`../docs/${there}`]: "Hello.\n" } : {}),
+    })
     await mkdir(join(repo, "docs", ".okforest"), { recursive: true })
     await writeFile(
       join(repo, "docs", ".okforest", "settings.yaml"),
-      "rules:\n  okf/okf-version: error\n",
+      "rules:\n  okf/okf-version: error\nignore:\n  - README.md\n",
     )
     await writeFile(join(repo, "docs", "page.md"), page())
     commit("Add a tree")

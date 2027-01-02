@@ -57,10 +57,6 @@ export async function compareWithBase(
   const git = (...args: string[]) => run(root, args)
   const base = await baseCommit(git, change)
   const was = await filesAt(root, base)
-  // A tree the change adds: checking no pages would still find what's missing.
-  if (![...was.keys()].some((path) => path.endsWith(".md"))) {
-    return { findings: [...found], byNewRules: 0, base }
-  }
   const now = new Map(files.map((file) => [file.path, file.text]))
 
   const pages = new Map([...was].filter(([path]) => !isRuleFile(path)))
@@ -109,6 +105,8 @@ async function check(
     if (text !== undefined && isTypeFilePath(path)) types.set(path, text)
   }
   const outline = outlineTree(texts.keys(), texts.get(SETTINGS_PATH), types, { okfVersion })
+  // With no pages there was no tree yet, so nothing was missing from it.
+  if (outline.markdown.length === 0) return []
   const checker = treeChecker(outline, options)
   for (const path of outline.markdown) {
     await checker.check(outline.read(path, texts.get(path) ?? ""))
@@ -143,13 +141,15 @@ async function baseCommit(git: Git, { name, event }: Change): Promise<string> {
     // History that's cut short can miss where the branch left its target, and
     // find an older commit.
     if (head?.sha && !shallow) {
+      // Fails when something else is checked out, such as the target, which
+      // would be compared with itself.
+      await git("merge-base", "--is-ancestor", head.sha, "HEAD")
       // A fork's `origin` can be the fork, whose branches anyone can have changed.
       const fork = head.repo?.full_name !== base?.repo?.full_name
       for (const target of [fork ? undefined : `refs/remotes/origin/${base?.ref}`, base?.sha]) {
         if (!target) continue
         const left = await text("merge-base", "HEAD", target).catch(() => undefined)
-        // Once merged, the target has the change itself. Fails in another
-        // repository, which doesn't have the change at all.
+        // Once merged, the target has the change itself.
         if (left && (await text("merge-base", left, head.sha)) !== head.sha) return left
       }
     }
