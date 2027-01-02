@@ -1,0 +1,73 @@
+{
+  "name": "@d2lang/d2",
+  "description": "D2.js is a wrapper around the WASM build of D2, the modern text-to-diagram language.",
+  "version": "0.5.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/d2lang/d2.git",
+    "directory": "d2js/js"
+  },
+  "bugs": {
+    "url": "https://github.com/d2lang/d2/issues"
+  },
+  "homepage": "https://github.com/d2lang/d2/tree/master/d2js/js#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "bin": {
+    "d2-svg": "./cli/d2-svg.js"
+  },
+  "main": "./dist/node-cjs/index.js",
+  "module": "./dist/node-esm/index.js",
+  "browser": "./dist/browser/index.js",
+  "exports": {
+    ".": {
+      "browser": "./dist/browser/index.js",
+      "import": {
+        "browser": "./dist/browser/index.js",
+        "default": "./dist/node-esm/index.js",
+        "types": "./index.d.ts"
+      },
+      "require": {
+        "default": "./dist/node-cjs/index.js",
+        "types": "./index.d.ts"
+      },
+      "default": "./dist/node-esm/index.js"
+    },
+    "./worker": "./dist/browser/worker.js"
+  },
+  "files": [
+    "cli/d2-svg.js",
+    "dist",
+    "index.d.ts",
+    "LICENSE.txt",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "types": "./index.d.ts",
+  "scripts": {
+    "build": "./make.sh build",
+    "test": "bun test test/unit",
+    "test:types": "tsc --project test/types/tsconfig.json && tsc --project test/types/tsconfig.async-dispose.json",
+    "test:integration": "./ci/test-integration.sh",
+    "test:all": "bun run test:types && bun run test && bun run test:integration",
+    "dev": "bun --watch dev-server.js"
+  },
+  "keywords": [
+    "d2",
+    "d2lang",
+    "diagram",
+    "wasm",
+    "text-to-diagram",
+    "go"
+  ],
+  "license": "MPL-2.0",
+  "devDependencies": {
+    "bun": "1.5.0",
+    "typescript": "7.1.2"
+  },
+  "dependencies": {},
+  "allowScripts": {
+    "bun@1.5.0": true
+  }
+}
