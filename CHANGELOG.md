@@ -1,5 +1,11 @@
 # validate-action
 
+## 2.1.1
+
+### Patch Changes
+
+- b604cc2: The job summary's list of problems from before a pull request is headed **Pre-existing** rather than "Already there", as the [OKForest App](https://www.okforest.ai/docs/app/) labels them.
+
 ## 2.1.0
 
 ### Minor Changes
