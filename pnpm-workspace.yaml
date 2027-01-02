@@ -7,9 +7,9 @@ catalog:
   "@biomejs/biome": 2.6.12
   "@changesets/cli": ^3.2.0
   # Exact: `pnpm build` copies this version into dist/, by its files' paths.
-  "@d2lang/d2": 0.5.1
-  "@okforest/okf": ^0.23.0
-  "@okforest/validate": ^0.23.0
+  "@d2lang/d2": 0.5.2
+  "@okforest/okf": ^0.24.0
+  "@okforest/validate": ^0.24.0
   "@types/node": ^24.19.5
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^13.0.0

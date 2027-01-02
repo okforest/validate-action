@@ -124,6 +124,35 @@ describe("the action", () => {
     expect(result.summary).toContain("✅ No problems")
   })
 
+  it("checks a tree by the rules its settings choose, and says what they relax", async () => {
+    const tree = await mkdtemp(join(tmpdir(), "validate-action-rules-"))
+    await mkdir(join(tree, ".okforest"))
+    await writeFile(
+      join(tree, "index.md"),
+      '---\nokf_version: "0.3"\n---\n\n# Acme\n\n* [Churn](churn.md)\n',
+    )
+    await writeFile(
+      join(tree, "churn.md"),
+      "---\ntype: Metric\ndescription: Customers lost.\n---\n\n[Old](old.md)\n",
+    )
+    const settings = join(tree, ".okforest", "settings.yaml")
+    await writeFile(settings, "rules:\n  okf/broken-link: error\n")
+    const raised = await act({}, { tree })
+    expect(raised.outputs).toMatchObject({ ok: "false", errors: "1" })
+    expect(raised.summary).not.toContain("relaxed")
+
+    await writeFile(settings, "rules:\n  okf/broken-link: off\n")
+    const off = await act({}, { tree })
+    expect(off.exitCode).toBeUndefined()
+    expect(off.report.findings.map((f) => f.ruleId)).not.toContain("okf/broken-link")
+    expect(off.report.adjusted).toEqual([
+      { ruleId: "okf/broken-link", defaultSeverity: "warning", severity: "off" },
+    ])
+    const relaxed = "1 rule relaxed in .okforest/settings.yaml (1 off)"
+    expect(off.stdout).toContain(relaxed)
+    expect(off.summary).toContain(relaxed)
+  })
+
   it("never fails with fail-on: never", async () => {
     const result = await act({ path: "fixtures/broken", "fail-on": "never" })
     expect(result.exitCode).toBeUndefined()

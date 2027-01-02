@@ -196,14 +196,14 @@ catalogs:
       specifier: ^3.2.0
       version: 3.2.0
     '@d2lang/d2':
-      specifier: 0.5.1
-      version: 0.5.1
+      specifier: 0.5.2
+      version: 0.5.2
     '@okforest/okf':
-      specifier: ^0.23.0
-      version: 0.23.0
+      specifier: ^0.24.0
+      version: 0.24.0
     '@okforest/validate':
-      specifier: ^0.23.0
-      version: 0.23.0
+      specifier: ^0.24.0
+      version: 0.24.0
     '@types/node':
       specifier: ^24.19.5
       version: 24.19.5
@@ -235,13 +235,13 @@ importers:
         version: 4.0.0
       '@d2lang/d2':
         specifier: 'catalog:'
-        version: 0.5.1
+        version: 0.5.2
       '@okforest/okf':
         specifier: 'catalog:'
-        version: 0.23.0
+        version: 0.24.0
       '@okforest/validate':
         specifier: 'catalog:'
-        version: 0.23.0(@d2lang/d2@0.5.1)(mermaid@13.0.0)
+        version: 0.24.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)
       mermaid:
         specifier: 'catalog:'
         version: 13.0.0
@@ -378,9 +378,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@cfworker/json-schema@4.2.0':
-    resolution: {integrity: sha512-k6JlpjyFdPKZt9C1FjL2DXIh8ntcPIaPOjlhjv/XvqF5usnJAFaHw3yXB8WOTO9OIjaw40S6Uzfhx7E0ILHzsw==}
-
   '@changesets/apply-release-plan@8.2.0':
     resolution: {integrity: sha512-ZtItaDXkswepcTn4U8smOs66iRvsIzqhTLAe3YmMA7rgmqr2DYsIFk83PZP8mbjGRtDQS8FQLskYwle17VLA7A==}
     engines: {node: ^22.11 || ^24 || >=26}
@@ -450,8 +447,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@d2lang/d2@0.5.1':
-    resolution: {integrity: sha512-H+mwQ3J1nyFcWughe5KcqY4Hg8bP/p5koetyA/O6Xpwp0Vau0+8QHLt1KarZ5pgFvUlc6AFumqXeC7k1+UQNCQ==}
+  '@d2lang/d2@0.5.2':
+    resolution: {integrity: sha512-eSMz1UDy2tZ00eRmgUkCNlOZZW1P3xgCn5pgixsZ6L5B8G48tItvhcNFIOO2ypCdEXMeHReE2ZY8cEde9ZLWlA==}
     hasBin: true
 
   '@emnapi/core@2.0.0-beta.2':
@@ -744,12 +741,12 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@okforest/okf@0.23.0':
-    resolution: {integrity: sha512-LbM9RVeHCm6IPbIVAiPtnQpxW6XZEhyGWkDKERDP4EI5oI3LhUGyavAnhKuMhqwcYVvNSkiRDXd2/BJAjmkEoA==}
+  '@okforest/okf@0.24.0':
+    resolution: {integrity: sha512-q3WwSSZJmZ1qqjvytz+DHv9kjHgCCdOZVTFszIrgVHeNXob60xrXFTvh2XFG2esjravPvkZCxXvMJ5D3kv6r+Q==}
     engines: {node: '>=22'}
 
-  '@okforest/validate@0.23.0':
-    resolution: {integrity: sha512-h+RVVel283qXr0CMIwTTF3+RGOdq88BgWX/I9A3iDdiSJOdWBi4VaRBFQSdkevuB+cfhjyE8yFli4Zob5YGVKw==}
+  '@okforest/validate@0.24.0':
+    resolution: {integrity: sha512-jLaunzczQSygJGh+/cNTLKHeN1jxYxKTPXRo+Vviigs2jQipDipJL7bIJyq7wdSti59eN8CiVQ05oY4yDm0f2Q==}
     engines: {node: '>=22'}
     peerDependencies:
       '@d2lang/d2': ^0.5.1
@@ -1965,8 +1962,6 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.12':
     optional: true
 
-  '@cfworker/json-schema@4.2.0': {}
-
   '@changesets/apply-release-plan@8.2.0':
     dependencies:
       '@changesets/config': 4.1.0
@@ -2085,7 +2080,7 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 2.0.0
 
-  '@d2lang/d2@0.5.1': {}
+  '@d2lang/d2@0.5.2': {}
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -2314,7 +2309,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@okforest/okf@0.23.0':
+  '@okforest/okf@0.24.0':
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
@@ -2324,12 +2319,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@okforest/validate@0.23.0(@d2lang/d2@0.5.1)(mermaid@13.0.0)':
+  '@okforest/validate@0.24.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)':
     dependencies:
-      '@cfworker/json-schema': 4.2.0
-      '@okforest/okf': 0.23.0
+      '@okforest/okf': 0.24.0
     optionalDependencies:
-      '@d2lang/d2': 0.5.1
+      '@d2lang/d2': 0.5.2
       mermaid: 13.0.0
     transitivePeerDependencies:
       - supports-color

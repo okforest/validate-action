@@ -1,7 +1,10 @@
 import { type Finding, ruleUrl, type ValidationReport } from "@okforest/validate"
 import { cell, secretsMarkdown, summaryMarkdown } from "../src/summary.js"
 
-const report = (findings: Finding[]): ValidationReport => ({
+const report = (
+  findings: Finding[],
+  adjusted: ValidationReport["adjusted"] = [],
+): ValidationReport => ({
   schemaVersion: 1,
   tool: { name: "okforest/validate-action", version: "1.0.0" },
   path: "docs",
@@ -13,6 +16,7 @@ const report = (findings: Finding[]): ValidationReport => ({
     concepts: 3,
     files: 4,
   },
+  adjusted,
   findings: findings.map((f) => ({ ...f, docs: ruleUrl(f.ruleId) })),
 })
 
@@ -23,6 +27,18 @@ describe("summaryMarkdown", () => {
   it("says so when there are no findings", () => {
     expect(summaryMarkdown(report([]), { toWorkspace })).toBe(
       "## OKForest Validate\n\n✅ No problems · 3 concepts in 4 files · `docs`\n",
+    )
+  })
+
+  it("says how many rules the tree relaxes, with findings or none", () => {
+    const off = [
+      { ruleId: "okforest/slug", defaultSeverity: "warning", severity: "off" },
+    ] satisfies ValidationReport["adjusted"]
+    const line = "\n\n1 rule relaxed in .okforest/settings.yaml (1 off)\n"
+    expect(summaryMarkdown(report([], off), { toWorkspace })).toMatch(`\`docs\`${line}`)
+    const finding: Finding = { ruleId: "okf/type", severity: "error", message: "No.", file: "a.md" }
+    expect(summaryMarkdown(report([finding], off), { toWorkspace })).toMatch(
+      `\`docs\`${line}\n| | Location`,
     )
   })
 
