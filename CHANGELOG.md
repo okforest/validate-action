@@ -1,5 +1,25 @@
 # validate-action
 
+## 2.1.0
+
+### Minor Changes
+
+- 634801a: A pull request now fails only for the problems it adds, not for those already on the branch it's going into ([#70](https://github.com/okforest/validate-action/issues/70)).
+  
+  - The older ones are listed apart in the job summary, aren't annotated on the pull request, and have `existing: true` in the JSON report. The outputs still count everything.
+  - A pull request that changes the tree's settings, a type's schema, or its OKF version passes even when older pages break the new rules, with a warning that says how many problems it leaves.
+  - This needs `fetch-depth: 0` on `actions/checkout`, as the secrets scan does. Without it, everything counts, as before.
+  - Pushes still check everything, and secrets always fail the run.
+  
+  To count everything on pull requests too, set `enforce: all`.
+- cf3ec7c: Bundles `@okforest/validate` 0.25.0 (was 0.23.0), the same rules as the [OKForest CLI 0.25.0](https://github.com/okforest/cli/releases/tag/okforest%400.25.0), and D2.js 0.5.2.
+  
+  - A tree can change the rules it's checked by, with `rules` in `.okforest/settings.yaml`: each can be `off`, `info`, `warning`, or `error`, except that what OKF requires is always an error. The log and the job summary say how many rules the tree relaxes, and the report lists every one it changes, in `adjusted`.
+  - `okforest/human-actor` warns when a `human:` actor looks like a group, such as `human:finance-team`.
+  - In an OKF 0.3 tree, a timestamp without its seconds, or without a colon in its offset, is now an error (`okf/datetime`), as OKF 0.3 says.
+  - A type schema's `pattern` that can't be checked in linear time, such as one with a backreference, is now an error on the schema, and a pattern can no longer hang a run.
+  - Front matter such as `title: *Important*` is an error where it's written, rather than stopping the whole run.
+
 ## 2.0.1
 
 ### Patch Changes
