@@ -214,6 +214,132 @@ describe("a pull request", () => {
     )
   })
 
+  it("counts them all when what's checked out isn't the pull request", async () => {
+    const mine = await repository()
+    const other = await repository()
+    await other.write("new.md", bad("soon"))
+    other.commit("Add a page")
+    git(other.repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    const head = mine.commit("Nothing")
+    const event = {
+      pull_request: { base: { ref: "main", sha: mine.first }, head: { sha: head } },
+    }
+    const result = await mine.on(event, {}, "pull_request", other.repo)
+    expect(found(result)).toEqual(["new new.md okf/datetime", "new old.md okf/datetime"])
+  })
+
+  it("doesn't compare with a fork's own branches", async () => {
+    const { repo, write, commit, on, first } = await repository()
+    await write("new.md", bad("soon"))
+    commit("Add a page to the fork's main")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    await write("fine.md", page())
+    const head = commit("Add another to its branch")
+    const event = {
+      pull_request: {
+        base: { ref: "main", sha: first, repo: { full_name: "acme/knowledge" } },
+        head: { sha: head, repo: { full_name: "ada/knowledge" } },
+      },
+    }
+    expect(found(await on(event))).toEqual(["new new.md okf/datetime", "old old.md okf/datetime"])
+  })
+
+  it("still finds what it added when run again once merged", async () => {
+    const { repo, write, commit, on, first } = await repository()
+    await write("new.md", bad("soon"))
+    const head = commit("Add a page")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    const event = { pull_request: { base: { ref: "main", sha: first }, head: { sha: head } } }
+    expect(found(await on(event))).toEqual(["new new.md okf/datetime", "old old.md okf/datetime"])
+  })
+
+  it("doesn't look for the base in history that's cut short", async () => {
+    // main: first, then a merge of a longer branch, whose first commit fixes
+    // the page. The change starts at that fix, and brings the error back.
+    const { repo, write, commit, on, first } = await repository()
+    await write("old.md", page())
+    commit("Fix it")
+    git(repo, "branch", "side")
+    await write("old.md", bad("next year"))
+    const head = commit("Break it again")
+    git(repo, "switch", "--quiet", "side")
+    commit("More")
+    commit("And more")
+    git(repo, "switch", "--quiet", "main")
+    git(repo, "merge", "--quiet", "--no-ff", "-m", "Merge", "side")
+    git(repo, "branch", "--quiet", "-D", "side")
+    const clone = join(await mkdtemp(join(tmpdir(), "cut-")), "clone")
+    const url = pathToFileURL(repo).href
+    git(repo, "clone", "--quiet", "--depth", "3", "--no-single-branch", "-b", "change", url, clone)
+    expect(git(clone, "merge-base", "HEAD", "origin/main")).toBe(first)
+    const event = { pull_request: { base: { ref: "main", sha: first }, head: { sha: head } } }
+    expect(found(await on(event, {}, "pull_request", clone))).toEqual(["new old.md okf/datetime"])
+  })
+
+  it("counts them all, and says why, when Git can't read the base", async () => {
+    const { repo, write, commit, on, first } = await repository()
+    await write("fine.md", page())
+    const head = commit("Add a page")
+    const event = { pull_request: { base: { ref: "main", sha: first }, head: { sha: head } } }
+    const reasons = {
+      // A clone without the contents of every file, or its folders.
+      "HEAD:okf/index.md": /Git doesn't have index\.md as it was before/,
+      [`${first}:okf`]: /Git couldn't read what was there before \(.+\)/,
+    }
+    for (const [object, reason] of Object.entries(reasons)) {
+      const id = git(repo, "rev-parse", object)
+      await rm(join(repo, ".git", "objects", id.slice(0, 2), id.slice(2)), { force: true })
+      const result = await on(event)
+      expect(found(result)).toEqual(["new old.md okf/datetime"])
+      expect(problems(result)).toContainEqual(expect.stringMatching(reason))
+    }
+    const outside = await mkdtemp(join(tmpdir(), "outside-"))
+    await mkdir(join(outside, "okf"))
+    await writeFile(join(outside, "okf", "old.md"), bad("next year"))
+    expect(problems(await on(event, {}, "pull_request", outside))).toContainEqual(
+      expect.stringMatching(/^::warning::Every finding counts.*not a git repository/),
+    )
+  })
+
+  it("counts all of a tree it adds", async () => {
+    const { repo, commit, check } = await repository()
+    await mkdir(join(repo, "docs", ".okforest"), { recursive: true })
+    await writeFile(
+      join(repo, "docs", ".okforest", "settings.yaml"),
+      "rules:\n  okf/okf-version: error\n",
+    )
+    await writeFile(join(repo, "docs", "page.md"), page())
+    commit("Add a tree")
+    const result = await check({ path: "docs" })
+    expect(found(result)).toContain("new index.md okf/okf-version")
+    expect(found(result).filter((line) => line.startsWith("old"))).toEqual([])
+    expect(result.exitCode).toBe(1)
+    expect(problems(result).filter((line) => line.startsWith("::warning::"))).toEqual([])
+  })
+
+  it("compares a tree that's the whole repository, whatever its pages hold", async () => {
+    const { repo, on } = await repository()
+    const tree = join(repo, "okf")
+    git(tree, "init", "--quiet", "--initial-branch", "main")
+    await writeFile(join(tree, "a.md"), page("Łódź, 東京, 🌲."))
+    await writeFile(join(tree, "b.md"), "")
+    await writeFile(join(tree, "c.md"), bad("né"))
+    git(tree, "add", "--all")
+    git(tree, "commit", "--quiet", "-m", "The tree")
+    const base = git(tree, "rev-parse", "HEAD")
+    await writeFile(join(tree, "d.md"), bad("soon"))
+    git(tree, "add", "--all")
+    git(tree, "commit", "--quiet", "-m", "Add a page")
+    const head = git(tree, "rev-parse", "HEAD")
+    const event = { pull_request: { base: { ref: "main", sha: base }, head: { sha: head } } }
+    const result = await on(event, { path: "." }, "pull_request", tree)
+    expect(found(result).filter((line) => line.startsWith("new"))).toEqual([
+      "new d.md okf/datetime",
+    ])
+    expect(found(result)).toContain("old c.md okf/datetime")
+    expect(found(result)).toContain("old b.md okf/not-a-concept")
+  })
+
   it("follows a renamed page, and counts a link that deleting one breaks", async () => {
     const { repo, write, commit, check } = await repository("main", {
       "a.md": page("[B](b.md)"),
@@ -242,7 +368,9 @@ describe("a pull request that changes the rules", () => {
     expect(found(raised)).toEqual(["old a.md okf/broken-link"])
     expect(raised.exitCode).toBeUndefined()
     expect(problems(raised)).toEqual([
-      expect.stringMatching(/^::warning::The change to the tree's rules leaves 1 problem on pages/),
+      expect.stringMatching(
+        /^::warning::The change to the tree's rules leaves 1 problem on existing pages/,
+      ),
     ])
 
     await write("b.md", page("[Gone](gone.md)"))

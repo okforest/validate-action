@@ -85,6 +85,8 @@ runs:
       with:
         path: ${{ runner.temp }}/secret/okf
         secrets-scan: false
+        # It isn't this pull request's repository.
+        enforce: all
         fail-on: never
         annotations: false
         summary: false

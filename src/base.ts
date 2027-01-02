@@ -8,9 +8,15 @@ import {
 } from "@okforest/okf"
 import { type Finding, markExisting, treeChecker, type ValidateOptions } from "@okforest/validate"
 
+interface Side {
+  sha?: string
+  /** Null for a fork since deleted. */
+  repo?: { full_name?: string } | null
+}
+
 /** The parts of GitHub's event the comparison reads. */
 export interface ChangeEvent {
-  pull_request?: { base?: { ref?: string; sha?: string }; head?: { sha?: string } }
+  pull_request?: { base?: Side & { ref?: string }; head?: Side }
   merge_group?: { base_sha?: string }
 }
 
@@ -30,7 +36,7 @@ export interface Compared {
   base: string
 }
 
-/** Why there's nothing to compare with. */
+/** Why there's nothing to compare with, as the end of a sentence. */
 export class NoBase extends Error {}
 
 /**
@@ -50,8 +56,11 @@ export async function compareWithBase(
 ): Promise<Compared> {
   const git = (...args: string[]) => run(root, args)
   const base = await baseCommit(git, change)
-  const prefix = (await git("rev-parse", "--show-prefix")).toString().trim()
-  const was = await filesAt(root, `${base}:${prefix}`)
+  const was = await filesAt(root, base)
+  // A tree the change adds: checking no pages would still find what's missing.
+  if (![...was.keys()].some((path) => path.endsWith(".md"))) {
+    return { findings: [...found], byNewRules: 0, base }
+  }
   const now = new Map(files.map((file) => [file.path, file.text]))
 
   const pages = new Map([...was].filter(([path]) => !isRuleFile(path)))
@@ -109,6 +118,9 @@ async function check(
 
 type Git = (...args: string[]) => Promise<Buffer>
 
+const NOT_CHECKED_OUT =
+  "the branch this is going into wasn't checked out to compare with. Set fetch-depth: 0 on actions/checkout."
+
 /**
  * The commit a change goes on top of. GitHub checks out a merge of the pull
  * request into its target, whose first parent is the target as merged: newer
@@ -118,6 +130,9 @@ type Git = (...args: string[]) => Promise<Buffer>
  */
 async function baseCommit(git: Git, { name, event }: Change): Promise<string> {
   const text = async (...args: string[]) => (await git(...args)).toString().trim()
+  // First, and outside the `try`: when Git can't read the repository at all,
+  // its own reason is the one to give.
+  const shallow = (await text("rev-parse", "--is-shallow-repository")) === "true"
   try {
     if (name === "merge_group") {
       return await text("rev-parse", "--verify", `${event.merge_group?.base_sha}^{commit}`)
@@ -125,19 +140,30 @@ async function baseCommit(git: Git, { name, event }: Change): Promise<string> {
     const { base, head } = event.pull_request ?? {}
     const [, first, second] = (await text("rev-list", "--parents", "-n", "1", "HEAD")).split(" ")
     if (first && second && second === head?.sha) return first
-    const target = await text("rev-parse", "--verify", `refs/remotes/origin/${base?.ref}`).catch(
-      () => base?.sha ?? "",
-    )
-    return await text("merge-base", "HEAD", target)
+    // History that's cut short can miss where the branch left its target, and
+    // find an older commit.
+    if (head?.sha && !shallow) {
+      // A fork's `origin` can be the fork, whose branches anyone can have changed.
+      const fork = head.repo?.full_name !== base?.repo?.full_name
+      for (const target of [fork ? undefined : `refs/remotes/origin/${base?.ref}`, base?.sha]) {
+        if (!target) continue
+        const left = await text("merge-base", "HEAD", target).catch(() => undefined)
+        // Once merged, the target has the change itself. Fails in another
+        // repository, which doesn't have the change at all.
+        if (left && (await text("merge-base", left, head.sha)) !== head.sha) return left
+      }
+    }
   } catch {
-    throw new NoBase()
+    // As below.
   }
+  throw new NoBase(NOT_CHECKED_OUT)
 }
 
-/** The files of a folder in a commit, by path, with the texts that checking
- * them reads; none when the commit doesn't have the folder. */
-async function filesAt(root: string, folder: string): Promise<Map<string, string | undefined>> {
-  const listing = await run(root, ["ls-tree", "-r", "-z", "--full-tree", folder]).catch(() => "")
+/** The files of the tree's folder in a commit, by path, with the texts that
+ * checking them reads; none when the commit doesn't have the folder. */
+async function filesAt(root: string, commit: string): Promise<Map<string, string | undefined>> {
+  // Run in a folder, this lists that folder, with paths from it.
+  const listing = await run(root, ["ls-tree", "-r", "-z", commit])
   const files = listing
     .toString()
     .split("\0")
@@ -157,7 +183,10 @@ async function filesAt(root: string, folder: string): Promise<Map<string, string
   for (const { path } of read) {
     // `<object> blob <size>`, a line break, the contents, and a line break.
     const start = contents.indexOf("\n", at) + 1
-    const end = start + Number(contents.toString("utf8", at, start).split(" ")[2])
+    const size = /^\w+ blob (\d+)\n$/.exec(contents.toString("utf8", at, start))?.[1]
+    // `<object> missing`, in a clone without every file's contents.
+    if (size === undefined) throw new NoBase(`Git doesn't have ${path} as it was before.`)
+    const end = start + Number(size)
     texts.set(path, contents.toString("utf8", start, end))
     at = end + 1
   }
@@ -175,13 +204,18 @@ async function renames(git: Git, base: string): Promise<Map<string, string>> {
   return renamed
 }
 
+/** Runs Git, which when it fails leaves nothing to compare with. */
 function run(cwd: string, args: string[], input = ""): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const child = execFile(
       "git",
       args,
       { cwd, encoding: "buffer", maxBuffer: Number.POSITIVE_INFINITY },
-      (error, stdout) => (error ? reject(error) : resolve(stdout)),
+      (error, stdout, stderr) => {
+        if (!error) return resolve(stdout)
+        const reason = stderr.toString().trim().split("\n")[0] || error.message
+        reject(new NoBase(`Git couldn't read what was there before (${reason}).`))
+      },
     )
     // Git that isn't there, or stops early, is the callback's error.
     child.stdin?.on("error", () => {})

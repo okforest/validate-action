@@ -157,15 +157,13 @@ async function compare(comparing: () => Promise<Compared>): Promise<Compared | u
     return await comparing()
   } catch (error) {
     if (!(error instanceof NoBase)) throw error
-    core.warning(
-      "Every finding counts, not only new ones: the branch this is going into wasn't checked out to compare with. Set fetch-depth: 0 on actions/checkout.",
-    )
+    core.warning(`Every finding counts, not only new ones: ${error.message}`)
     return undefined
   }
 }
 
 const rulesWarning = (count: number) =>
-  `The change to the tree's rules leaves ${plural(count, "problem")} on pages that had none by the old ones. They don't fail this run, but will fail the next one that checks the whole tree, such as the push that merges this.`
+  `The change to the tree's rules leaves ${plural(count, "problem")} on existing pages that the old ones let pass. They don't fail this run, but will fail the next one that checks the whole tree, such as the push that merges this.`
 
 /** Annotate, summarize, and fail, whatever `fail-on` says, without the secrets' values. */
 async function reportSecrets(
