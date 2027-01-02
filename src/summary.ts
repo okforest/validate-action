@@ -8,36 +8,61 @@ export const MAX_ROWS = 1000
 const ICON = { error: "❌", warning: "⚠️", info: "ℹ️" } as const
 const LABEL = { error: "Error", warning: "Warning", info: "Info" } as const
 
-/** The job summary: totals, the rules the tree relaxes, then every finding as a table row. */
+/** The job summary: totals, the rules the tree relaxes, then every finding as
+ * a table row. `compared` with the branch a change is going into, its new
+ * findings come first, and those already there after them. */
 export function summaryMarkdown(
   report: ValidationReport,
-  options: { toWorkspace: (file: string) => string; links?: Links; maxRows?: number },
+  options: {
+    toWorkspace: (file: string) => string
+    links?: Links
+    maxRows?: number
+    compared?: boolean
+  },
 ): string {
   const { summary, findings } = report
   const max = options.maxRows ?? MAX_ROWS
+  const added = findings.filter((finding) => !finding.existing)
+  const existing = findings.filter((finding) => finding.existing)
   const scope = `${plural(summary.concepts, "concept")} in ${plural(summary.files, "file")}`
   const tree = `\`${report.path}\``
   const relaxed = relaxedSummary(report.adjusted)
+  const table = (rows: readonly ReportFinding[]) => [
+    "",
+    "| | Location | Finding | Rule |",
+    "|---|---|---|---|",
+    ...rows.map((finding) => row(finding, options.toWorkspace(finding.file), options.links)),
+  ]
+  const isNew = options.compared ? "new " : ""
+  const icon = added.some((finding) => finding.severity === "error") ? "❌" : "✅"
   const out = ["## OKForest Validate", ""]
-  if (findings.length === 0) {
-    out.push(`✅ No problems · ${scope} · ${tree}`)
-    if (relaxed) out.push("", relaxed)
-    return `${out.join("\n")}\n`
+  out.push(
+    `${added.length === 0 ? `✅ No ${isNew}problems` : `${icon} ${counts(added, isNew)}`} · ${scope} · ${tree}`,
+  )
+  if (relaxed) out.push("", relaxed)
+  const shown = added.slice(0, max)
+  if (shown.length > 0) out.push(...table(shown))
+  const rest = existing.slice(0, max - shown.length)
+  if (existing.length > 0) {
+    out.push("", "### Already there", "")
+    out.push(`${counts(existing)} from before this change, which it doesn't have to fix.`)
   }
-  const counts = `${plural(summary.errors, "error")}, ${plural(summary.warnings, "warning")}, ${summary.infos} info`
-  out.push(`${summary.ok ? "✅" : "❌"} ${counts} · ${scope} · ${tree}`, "")
-  if (relaxed) out.push(relaxed, "")
-  out.push("| | Location | Finding | Rule |", "|---|---|---|---|")
-  for (const finding of findings.slice(0, max)) {
-    out.push(row(finding, options.toWorkspace(finding.file), options.links))
-  }
-  if (findings.length > max) {
+  if (rest.length > 0) out.push(...table(rest))
+  const hidden = findings.length - shown.length - rest.length
+  if (hidden > 0) {
     out.push(
       "",
-      `…and ${findings.length - max} more. Every finding is in the JSON report (the \`report\` output).`,
+      `…and ${hidden} more. Every finding is in the JSON report (the \`report\` output).`,
     )
   }
   return `${out.join("\n")}\n`
+}
+
+/** `1 error, 2 warnings, 0 info`, each of them `new ` when said to be. */
+function counts(findings: readonly ReportFinding[], isNew = ""): string {
+  const of = (severity: ReportFinding["severity"]) =>
+    findings.filter((finding) => finding.severity === severity).length
+  return `${plural(of("error"), `${isNew}error`)}, ${plural(of("warning"), `${isNew}warning`)}, ${of("info")} ${isNew}info`
 }
 
 /** The job summary when secrets are found: where each one is, never its value. */

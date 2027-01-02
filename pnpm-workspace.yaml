@@ -8,8 +8,8 @@ catalog:
   "@changesets/cli": ^3.2.0
   # Exact: `pnpm build` copies this version into dist/, by its files' paths.
   "@d2lang/d2": 0.5.2
-  "@okforest/okf": ^0.24.0
-  "@okforest/validate": ^0.24.0
+  "@okforest/okf": ^0.25.0
+  "@okforest/validate": ^0.25.0
   "@types/node": ^24.19.5
   "@vitest/coverage-v8": ^5.1.2
   mermaid: ^13.0.0

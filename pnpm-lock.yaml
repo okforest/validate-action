@@ -199,11 +199,11 @@ catalogs:
       specifier: 0.5.2
       version: 0.5.2
     '@okforest/okf':
-      specifier: ^0.24.0
-      version: 0.24.0
+      specifier: ^0.25.0
+      version: 0.25.0
     '@okforest/validate':
-      specifier: ^0.24.0
-      version: 0.24.0
+      specifier: ^0.25.0
+      version: 0.25.0
     '@types/node':
       specifier: ^24.19.5
       version: 24.19.5
@@ -238,10 +238,10 @@ importers:
         version: 0.5.2
       '@okforest/okf':
         specifier: 'catalog:'
-        version: 0.24.0
+        version: 0.25.0
       '@okforest/validate':
         specifier: 'catalog:'
-        version: 0.24.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)
+        version: 0.25.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)
       mermaid:
         specifier: 'catalog:'
         version: 13.0.0
@@ -741,15 +741,15 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@okforest/okf@0.24.0':
-    resolution: {integrity: sha512-q3WwSSZJmZ1qqjvytz+DHv9kjHgCCdOZVTFszIrgVHeNXob60xrXFTvh2XFG2esjravPvkZCxXvMJ5D3kv6r+Q==}
+  '@okforest/okf@0.25.0':
+    resolution: {integrity: sha512-DetEBu98N7pGmCfvlNxctvKbOmGI/bExhH68DFRae3UPfGwGeEr8Et/71S1imMlgantR7SGiNXRkZrfRIx/SOA==}
     engines: {node: '>=22'}
 
-  '@okforest/validate@0.24.0':
-    resolution: {integrity: sha512-jLaunzczQSygJGh+/cNTLKHeN1jxYxKTPXRo+Vviigs2jQipDipJL7bIJyq7wdSti59eN8CiVQ05oY4yDm0f2Q==}
+  '@okforest/validate@0.25.0':
+    resolution: {integrity: sha512-NrDnxZalQEKSaloWCKea6zODskOolIh2kQS5JJ2pD14NSoy59pFO0Xzc4y3LwXDwGXBRphFq4nYxhtYraCbaAA==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@d2lang/d2': ^0.5.1
+      '@d2lang/d2': ^0.5.2
       mermaid: ^13.0.0
     peerDependenciesMeta:
       '@d2lang/d2':
@@ -2309,7 +2309,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@okforest/okf@0.24.0':
+  '@okforest/okf@0.25.0':
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
@@ -2319,9 +2319,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@okforest/validate@0.24.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)':
+  '@okforest/validate@0.25.0(@d2lang/d2@0.5.2)(mermaid@13.0.0)':
     dependencies:
-      '@okforest/okf': 0.24.0
+      '@okforest/okf': 0.25.0
     optionalDependencies:
       '@d2lang/d2': 0.5.2
       mermaid: 13.0.0

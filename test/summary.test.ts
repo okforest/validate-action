@@ -42,6 +42,42 @@ describe("summaryMarkdown", () => {
     )
   })
 
+  it("lists a change's new findings, then those already there", () => {
+    const error: Finding = { ruleId: "okf/type", severity: "error", message: "No.", file: "a.md" }
+    const old: Finding = { ...error, severity: "warning", file: "b.md", existing: true }
+    const mixed = report([error, old])
+    expect(summaryMarkdown(mixed, { toWorkspace, compared: true })).toBe(
+      [
+        "## OKForest Validate",
+        "",
+        "❌ 1 new error, 0 new warnings, 0 new info · 3 concepts in 4 files · `docs`",
+        "",
+        "| | Location | Finding | Rule |",
+        "|---|---|---|---|",
+        "| ❌ Error | docs/a.md | No. | [`okf/type`](https://www.okforest.ai/docs/rules/okf/type/) |",
+        "",
+        "### Already there",
+        "",
+        "0 errors, 1 warning, 0 info from before this change, which it doesn't have to fix.",
+        "",
+        "| | Location | Finding | Rule |",
+        "|---|---|---|---|",
+        "| ⚠️ Warning | docs/b.md | No. | [`okf/type`](https://www.okforest.ai/docs/rules/okf/type/) |",
+        "",
+      ].join("\n"),
+    )
+    // New ones first, when there isn't room for all of them.
+    const short = summaryMarkdown(mixed, { toWorkspace, compared: true, maxRows: 1 })
+    expect(short).toContain("docs/a.md")
+    expect(short).not.toContain("docs/b.md")
+    expect(short).toContain("…and 1 more.")
+
+    const oldError = report([{ ...error, existing: true }])
+    expect(summaryMarkdown(oldError, { toWorkspace, compared: true })).toContain(
+      "✅ No new problems · 3 concepts in 4 files · `docs`\n\n### Already there\n\n1 error,",
+    )
+  })
+
   it("lists every finding with a link to its line", () => {
     const markdown = summaryMarkdown(
       report([

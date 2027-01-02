@@ -7,6 +7,7 @@ describe("readInputs", () => {
     expect(readInputs(from({}))).toEqual({
       path: ".",
       failOn: "error",
+      enforce: "new",
       secretsScan: true,
       diagrams: true,
       annotations: true,
@@ -20,6 +21,7 @@ describe("readInputs", () => {
         from({
           path: " docs/knowledge ",
           "fail-on": "warning",
+          enforce: " all ",
           "secrets-scan": "false",
           diagrams: "false",
           annotations: "False",
@@ -29,6 +31,7 @@ describe("readInputs", () => {
     ).toEqual({
       path: "docs/knowledge",
       failOn: "warning",
+      enforce: "all",
       secretsScan: false,
       diagrams: false,
       annotations: false,
@@ -39,6 +42,12 @@ describe("readInputs", () => {
   it("rejects an unknown fail-on", () => {
     expect(() => readInputs(from({ "fail-on": "errors" }))).toThrow(
       'fail-on must be one of error, warning, never (got "errors").',
+    )
+  })
+
+  it("rejects an unknown enforce", () => {
+    expect(() => readInputs(from({ enforce: "old" }))).toThrow(
+      'enforce must be one of new, all (got "old").',
     )
   })
 

@@ -6,8 +6,6 @@ in [okforest/cli#9](https://github.com/okforest/cli/issues/9).
 
 ## Features
 
-- **Changed files only:** an input to annotate only findings in files the
-  pull request changes, for large trees with existing findings.
 - **Rule configuration** inputs (severity overrides, `max-warnings`) once the
   CLI has them, so the action and CLI agree.
 

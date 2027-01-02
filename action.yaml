@@ -17,6 +17,14 @@ inputs:
       or warnings), or `never` (report only).
     required: false
     default: error
+  enforce:
+    description: >
+      On a pull request, which findings count toward `fail-on`: `new` (the
+      default), only those it adds to the branch it's going into, or `all`.
+      Check out with `fetch-depth: 0`, so that branch is there to compare
+      with. Any other run enforces them all.
+    required: false
+    default: new
   secrets-scan:
     description: >
       Scan the whole repository and its Git history for secrets with
