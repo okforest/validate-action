@@ -2,7 +2,7 @@
 "validate-action": minor
 ---
 
-Bundles `@okforest/validate` 0.24.0 (was 0.23.0), the same rules as the [OKForest CLI 0.24.0](https://github.com/okforest/cli/releases/tag/okforest%400.24.0), and D2.js 0.5.2.
+Bundles `@okforest/validate` 0.25.0 (was 0.23.0), the same rules as the [OKForest CLI 0.25.0](https://github.com/okforest/cli/releases/tag/okforest%400.25.0), and D2.js 0.5.2.
 
 - A tree can change the rules it's checked by, with `rules` in `.okforest/settings.yaml`: each can be `off`, `info`, `warning`, or `error`, except that what OKF requires is always an error. The log and the job summary say how many rules the tree relaxes, and the report lists every one it changes, in `adjusted`.
 - `okforest/human-actor` warns when a `human:` actor looks like a group, such as `human:finance-team`.
